@@ -19,7 +19,7 @@ export type Database = {
           bloc_id: string
           color: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           emoji: string | null
           id: string
           level: string
@@ -31,11 +31,12 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bloc_id: string
           color?: string | null
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           emoji?: string | null
           id?: string
           level: string
@@ -51,7 +52,7 @@ export type Database = {
           bloc_id?: string
           color?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           emoji?: string | null
           id?: string
           level?: string
@@ -76,6 +77,7 @@ export type Database = {
           lng: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           centre: string
           city?: string | null
@@ -105,6 +107,7 @@ export type Database = {
           id: string
           ip: string
         }
+        ComputedFields: never
         Insert: {
           centre_visit_id?: string | null
           created_at?: string
@@ -139,6 +142,7 @@ export type Database = {
           nom: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           assumpte: string
           correu_electronic: string
@@ -169,6 +173,7 @@ export type Database = {
           ip_address: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           ip_address: string
@@ -198,6 +203,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           centre?: string | null
           city?: string | null
@@ -241,6 +247,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           centre?: string | null
           created_at?: string
@@ -266,6 +273,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -293,7 +301,7 @@ export type Database = {
         Returns: boolean
       }
       visitor_locations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           city: string
           country: string
