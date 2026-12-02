@@ -18,6 +18,7 @@ import { exportAllToPDF } from "@/hooks/useExportPDF";
 import { t } from "@/i18n/ui";
 import { tBlocName } from "@/i18n/blocNames";
 import { GrammarSection } from "@/components/GrammarSection";
+import { QuickSectionLinks, type QuickSection } from "@/components/QuickSectionLinks";
 
 const levels: Level[] = ["A1", "A2", "B1"];
 const levelColors: Record<Level, string> = {
@@ -55,6 +56,18 @@ const Nivell = () => {
   const { submissions, submit } = useBlocSubmissions();
   const navigate = useNavigate();
   const [view, setView] = useState<View>({ type: "grid" });
+
+  const jumpTo = (section: QuickSection) => {
+    setView({ type: "grid" });
+    requestAnimationFrame(() => document.getElementById(`seccio-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  useEffect(() => {
+    const section = searchParams.get("section") as QuickSection | null;
+    if (section !== "gramatica" && section !== "presentacions") return;
+    const timer = setTimeout(() => document.getElementById(`seccio-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    return () => clearTimeout(timer);
+  }, [searchParams]);
 
   useEffect(() => {
     const lvl = searchParams.get("level") as Level | null;
@@ -181,6 +194,9 @@ const Nivell = () => {
               <p className="text-muted-foreground mt-1 text-sm">
                 {blocs.length} {t(helpLang, "blocsCount")} · {blocs.reduce((s, b) => s + b.fitxes.length, 0)} {t(helpLang, "wordsCount")}
               </p>
+              <div className="mt-4">
+                <QuickSectionLinks level={selectedLevel} helpLang={helpLang} onJump={jumpTo} />
+              </div>
             </div>
 
             <BlocGrid
@@ -198,10 +214,10 @@ const Nivell = () => {
             />
 
             {oralBlocs.length > 0 && (
-              <section className="mt-10 animate-reveal-up">
+              <section id="seccio-presentacions" className="mt-10 animate-reveal-up scroll-mt-24">
                 <div className="flex items-center gap-3 mb-4 flex-wrap">
                   <h2 className="text-2xl font-extrabold text-foreground">
-                    🎤 Presentacions orals
+                    🎤 {t(helpLang, "oralPresentations")}
                   </h2>
                   <span className="px-2.5 py-1 rounded-full text-xs font-bold text-white bg-bloom-pink">
                     Diàlegs guiats
@@ -241,7 +257,9 @@ const Nivell = () => {
               </section>
             )}
 
-            <GrammarSection level={selectedLevel} targetLang={targetLang} helpLang={helpLang} />
+            <div id="seccio-gramatica" className="scroll-mt-24">
+              <GrammarSection level={selectedLevel} targetLang={targetLang} helpLang={helpLang} />
+            </div>
           </div>
         )}
         {view.type === "fitxes" && (

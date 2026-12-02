@@ -6,6 +6,7 @@ import { type LangCode, LANGUAGES } from "@/hooks/useLanguage";
  */
 type StringKey =
   | "grammar"
+  | "oralPresentations"
   | "grammarIntro"
   | "grammarLoad"
   | "grammarLoading"
@@ -70,6 +71,7 @@ type StringKey =
 
 const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
   ca: {
+    oralPresentations: "Presentacions orals",
     grammar: "Gramàtica",
     grammarIntro: "Regles, exemples i exercicis per al teu nivell.",
     grammarLoad: "Obre la gramàtica",
@@ -135,6 +137,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "No s'ha pogut iniciar el micròfon",
   },
   es: {
+    oralPresentations: "Presentaciones orales",
     grammar: "Gramática",
     grammarIntro: "Reglas, ejemplos y ejercicios para tu nivel.",
     grammarLoad: "Abrir la gramática",
@@ -200,6 +203,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "No se ha podido iniciar el micrófono",
   },
   en: {
+    oralPresentations: "Oral presentations",
     grammar: "Grammar",
     grammarIntro: "Rules, examples and exercises for your level.",
     grammarLoad: "Open grammar",
@@ -265,6 +269,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Could not start the microphone",
   },
   fr: {
+    oralPresentations: "Présentations orales",
     grammar: "Grammaire",
     grammarIntro: "Règles, exemples et exercices pour ton niveau.",
     grammarLoad: "Ouvrir la grammaire",
@@ -330,6 +335,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Impossible de démarrer le microphone",
   },
   ar: {
+    oralPresentations: "العروض الشفوية",
     grammar: "القواعد",
     grammarIntro: "قواعد وأمثلة وتمارين لمستواك.",
     grammarLoad: "افتح القواعد",
@@ -395,6 +401,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "تعذر تشغيل الميكروفون",
   },
   gl: {
+    oralPresentations: "Presentacións orais",
     grammar: "Gramática",
     grammarIntro: "Regras, exemplos e exercicios para o teu nivel.",
     grammarLoad: "Abrir a gramática",
@@ -460,6 +467,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Non se puido iniciar o micrófono",
   },
   pt: {
+    oralPresentations: "Apresentações orais",
     grammar: "Gramática",
     grammarIntro: "Regras, exemplos e exercícios para o teu nível.",
     grammarLoad: "Abrir a gramática",
@@ -525,6 +533,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Não foi possível iniciar o microfone",
   },
   ptBR: {
+    oralPresentations: "Apresentações orais",
     appSubtitle: "Programa de acolhimento linguístico",
     learnTitle: "Aprenda {lang}!",
     learning: "Estou aprendendo",
@@ -582,6 +591,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Não foi possível iniciar o microfone",
   },
   it: {
+    oralPresentations: "Presentazioni orali",
     appSubtitle: "Programma di accoglienza linguistica",
     learnTitle: "Impara {lang}!",
     learning: "Sto imparando",
@@ -639,6 +649,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Impossibile avviare il microfono",
   },
   ro: {
+    oralPresentations: "Prezentări orale",
     appSubtitle: "Program de primire lingvistică",
     learnTitle: "Învață {lang}!",
     learning: "Învăț",
@@ -696,6 +707,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Nu s-a putut porni microfonul",
   },
   uk: {
+    oralPresentations: "Усні презентації",
     appSubtitle: "Програма мовної підтримки",
     learnTitle: "Вчи {lang}!",
     learning: "Я вивчаю",
@@ -746,6 +758,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Не вдалося запустити мікрофон",
   },
   el: {
+    oralPresentations: "Προφορικές παρουσιάσεις",
     appSubtitle: "Πρόγραμμα γλωσσικής υποδοχής",
     learnTitle: "Μάθε {lang}!",
     learning: "Μαθαίνω",
@@ -803,6 +816,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Δεν ήταν δυνατή η εκκίνηση του μικροφώνου",
   },
   ur: {
+    oralPresentations: "زبانی پیشکش",
     appSubtitle: "لسانی استقبال کا پروگرام",
     learnTitle: "{lang} سیکھیں!",
     learning: "میں سیکھ رہا ہوں",
@@ -853,6 +867,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "مائیکروفون شروع نہیں ہو سکا",
   },
   zh: {
+    oralPresentations: "口头展示",
     appSubtitle: "语言接待计划",
     learnTitle: "学习{lang}!",
     learning: "我在学",
@@ -903,6 +918,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "无法启动麦克风",
   },
   hi: {
+    oralPresentations: "मौखिक प्रस्तुतियाँ",
     appSubtitle: "भाषा स्वागत कार्यक्रम",
     learnTitle: "{lang} सीखें!",
     learning: "मैं सीख रहा हूँ",
@@ -1203,6 +1219,7 @@ const dict: Partial<Record<LangCode, Partial<Record<StringKey, string>>>> = {
     speechErrorMic: "Could not start the microphone",
   },
   ps: {
+    oralPresentations: "شفاهي وړاندې کول",
     grammar: "ګرامر",
     grammarIntro: "ستاسو د کچې لپاره قواعد، بېلګې او تمرینونه.",
     grammarLoad: "ګرامر پرانیزئ",

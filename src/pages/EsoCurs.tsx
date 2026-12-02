@@ -1,10 +1,16 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { getCurs } from "@/data/esoData";
+import { QuickSectionLinks } from "@/components/QuickSectionLinks";
+import { useLanguages } from "@/hooks/useLanguage";
+import type { Level } from "@/data/blocksData";
+
+const LEVEL_BY_CURS: Record<string, Level> = { "1eso": "A1", "2eso": "A2", "3eso": "B1", "4eso": "B1" };
 
 export default function EsoCurs() {
   const { curs: cursId } = useParams<{ curs: string }>();
   const curs = cursId ? getCurs(cursId) : undefined;
+  const { helpLang } = useLanguages();
 
   if (!curs) return <Navigate to="/eso" replace />;
 
@@ -23,6 +29,9 @@ export default function EsoCurs() {
       </header>
       <main className="container py-8">
         <p className="text-muted-foreground mb-6 text-balance">{curs.descripcio}</p>
+        <div className="mb-6">
+          <QuickSectionLinks level={LEVEL_BY_CURS[curs.id] ?? "A1"} helpLang={helpLang} />
+        </div>
         {curs.enConstruccio && (
           <div className="mb-6 rounded-2xl border-2 border-dashed border-bloom-yellow bg-bloom-yellow/15 p-4 text-sm font-semibold text-foreground">
             🚧 En construcció: aquest curs ja es pot fer servir, però encara hi estem fent modificacions.

@@ -4,6 +4,7 @@ import { ArrowLeft, ScrollText, ArrowRight } from "lucide-react";
 import { getAmbit } from "@/data/esoData";
 import type { Bloc } from "@/data/blocksData";
 import { EsoModule } from "@/components/EsoModule";
+import { QuickSectionLinks } from "@/components/QuickSectionLinks";
 import { useEsoTranslations } from "@/hooks/useEsoTranslations";
 import { useLanguages } from "@/hooks/useLanguage";
 import { t } from "@/i18n/ui";
@@ -41,6 +42,9 @@ export default function EsoAmbit() {
         {view.type === "grid" && (
           <>
             <p className="text-muted-foreground mb-6 text-balance" dir="auto">{headings.lines?.[1] ?? ambit.descripcio}</p>
+            <div className="mb-6">
+              <QuickSectionLinks level={({ "1eso": "A1", "2eso": "A2", "3eso": "B1", "4eso": "B1" } as const)[curs.id] ?? "A1"} helpLang={helpLang} />
+            </div>
             {ambit.id === "tutoria" && (
               <Link
                 to="/normes-centre"
