@@ -5,3 +5,4 @@
 - Store curated ESO concept explanations separately and scope mathematical meanings to mathematics modules; translate supplementary help independently so cards remain usable while it loads.
 - Keep shared ESO procedure modules first and append course-specific modules, preserving existing module identifiers and providing progressive everyday scenarios.
 - Derive translator language choices from the shared platform language registry, retaining any translator-only languages, so new platform languages remain selectable automatically.
+- Derive spellchecker languages from the shared platform registry and pass the selected language to server-side correction without translation; default to the learning language to match the student's context.

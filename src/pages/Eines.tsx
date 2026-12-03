@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Languages, Loader2, Copy, Map, Gamepad2 } from "lucide-react";
-import { LANGUAGES } from "@/hooks/useLanguage";
+import { LANGUAGES, useLanguages, type LangCode } from "@/hooks/useLanguage";
 
 const TRANSLATE_LANGS = [
   ...Object.entries(LANGUAGES).map(([code, { name }]) => ({ code, label: name })),
@@ -45,6 +45,10 @@ function ResultBox({ value }: { value: string }) {
 }
 
 function SpellChecker() {
+  const { targetLang } = useLanguages();
+  const [language, setLanguage] = useState<LangCode>(
+    Object.prototype.hasOwnProperty.call(LANGUAGES, targetLang) ? targetLang : "ca"
+  );
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -54,7 +58,7 @@ function SpellChecker() {
     setLoading(true);
     setOutput("");
     try {
-      const r = await callAI("spellcheck", input.trim());
+      const r = await callAI("spellcheck", input.trim(), language);
       setOutput(r);
     } catch (e: any) {
       toast.error(e.message ?? "Error en la correcció");
@@ -68,19 +72,39 @@ function SpellChecker() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-primary" />
-          Corrector ortogràfic català
+          Corrector ortogràfic
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <Textarea
-          placeholder="Escriu o enganxa aquí el text en català que vulguis corregir…"
+          placeholder="Escriu o enganxa aquí el text que vulguis corregir…"
+          dir="auto"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           rows={6}
         />
-        <Button onClick={run} disabled={loading || !input.trim()} className="w-full sm:w-auto">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Corregir"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="spellcheck-lang" className="text-sm text-muted-foreground">
+            Llengua del text:
+          </label>
+          <select
+            id="spellcheck-lang"
+            value={language}
+            disabled={loading}
+            onChange={(e) => {
+              setLanguage(e.target.value as LangCode);
+              setOutput("");
+            }}
+            className="max-w-full rounded-md border bg-background px-3 py-2 text-sm"
+          >
+            {Object.entries(LANGUAGES).map(([code, { name }]) => (
+              <option key={code} value={code}>{name}</option>
+            ))}
+          </select>
+          <Button onClick={run} disabled={loading || !input.trim()} className="w-full sm:w-auto">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Corregir"}
+          </Button>
+        </div>
         <ResultBox value={output} />
       </CardContent>
     </Card>
@@ -191,7 +215,7 @@ function JocsCard() {
 type Tool = "corrector" | "traductor" | "mapes" | "jocs";
 
 const tools: { id: Tool; label: string; icon: ReactNode }[] = [
-  { id: "corrector", label: "Corrector ortogràfic català", icon: <CheckCircle2 className="h-4 w-4" /> },
+  { id: "corrector", label: "Corrector ortogràfic", icon: <CheckCircle2 className="h-4 w-4" /> },
   { id: "traductor", label: "Traductor", icon: <Languages className="h-4 w-4" /> },
   { id: "mapes", label: "Mapes conceptuals dels temps verbals", icon: <Map className="h-4 w-4" /> },
   { id: "jocs", label: "Jocs", icon: <Gamepad2 className="h-4 w-4" /> },
@@ -220,7 +244,7 @@ export default function Eines() {
           </Button>
         </div>
         <p className="mb-6 text-muted-foreground">
-          Selecciona una eina per practicar i millorar el teu català.
+          Selecciona una eina per practicar i millorar la llengua que aprens.
         </p>
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">

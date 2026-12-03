@@ -208,7 +208,7 @@ const Index = () => {
                 <DropdownMenuItem asChild>
                   <Link to="/eines?tab=corrector" className="flex cursor-pointer items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Corrector ortogràfic català
+                    Corrector ortogràfic
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

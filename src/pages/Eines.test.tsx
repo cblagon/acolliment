@@ -13,6 +13,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  localStorage.clear();
 });
 
 describe("translator language support", () => {
@@ -27,5 +28,26 @@ describe("translator language support", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("ai-text-tools", {
       body: { action: "translate", text: "Bon dia", targetLang: code },
     }));
+  });
+});
+
+describe("spellchecker language support", () => {
+  it.each(Object.keys(LANGUAGES))("submits corrections in %s without requesting translation", async (code) => {
+    invoke.mockResolvedValue({ data: { result: "Text corregit" }, error: null });
+    render(<MemoryRouter initialEntries={["/eines?tab=corrector"]}><Eines /></MemoryRouter>);
+
+    fireEvent.change(screen.getByLabelText("Llengua del text:"), { target: { value: code } });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Text per corregir" } });
+    fireEvent.click(screen.getByRole("button", { name: "Corregir" }));
+
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("ai-text-tools", {
+      body: { action: "spellcheck", text: "Text per corregir", targetLang: code },
+    }));
+  });
+
+  it("defaults to the language being learned", () => {
+    localStorage.setItem("apren-target-lang", "ps");
+    render(<MemoryRouter initialEntries={["/eines?tab=corrector"]}><Eines /></MemoryRouter>);
+    expect((screen.getByLabelText("Llengua del text:") as HTMLSelectElement).value).toBe("ps");
   });
 });

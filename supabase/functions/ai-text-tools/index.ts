@@ -1,4 +1,4 @@
-// Edge function: Catalan spell checker + translator via Lovable AI Gateway
+// Edge function: multilingual spell checker + translator via Lovable AI Gateway
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -135,8 +135,15 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     } else if (action === "spellcheck") {
+      const code = targetLang ?? "ca";
+      if (typeof code !== "string" || !Object.hasOwn(langName, code)) {
+        return new Response(JSON.stringify({ error: "Llengua de correcció no vàlida" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const target = langName[code];
       system =
-        "Ets un corrector ortogràfic i gramatical de català. Corregeix només els errors ortogràfics, gramaticals i de puntuació. Mantén el sentit i l'estil originals. Respon NOMÉS amb el text corregit, sense explicacions, sense cometes, sense prefixos. Corregeix sempre l'apostrofació catalana (l'elefant, l'hora, d'aigua), mai \"el elefant\".";
+        `Ets un corrector ortogràfic i gramatical de ${target}. Corregeix només els errors ortogràfics, gramaticals i de puntuació en aquesta llengua. No tradueixis el text a cap altra llengua. Mantén el sentit, l'estil originals i les formes pròpies de la varietat seleccionada. Si no hi ha errors, retorna el mateix text. Respon NOMÉS amb el text corregit, sense explicacions, sense cometes, sense prefixos. No inventis correccions si no n'estàs segur.${code === "ca" || code === "va" ? ' Corregeix sempre l’apostrofació (l’elefant, l’hora, d’aigua), mai "el elefant".' : ""}`;
       user = text;
     } else if (action === "translate") {
       const target = langName[targetLang] ?? targetLang ?? "castellà";
