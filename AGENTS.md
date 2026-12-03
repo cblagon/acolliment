@@ -6,3 +6,4 @@
 - Keep shared ESO procedure modules first and append course-specific modules, preserving existing module identifiers and providing progressive everyday scenarios.
 - Derive translator language choices from the shared platform language registry, retaining any translator-only languages, so new platform languages remain selectable automatically.
 - Derive spellchecker languages from the shared platform registry and pass the selected language to server-side correction without translation; default to the learning language to match the student's context.
+- Hangman uses exact curated target-language vocabulary by level, never fallback translations; segment Unicode graphemes and derive playable keys from the word pool so every script is solvable offline.

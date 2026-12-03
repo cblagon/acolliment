@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Ahorcado en todas las lenguas de la plataforma: vocabulario por nivel y teclado para cada escritura; verificar.
+
 - [x] Botons directes a Gramàtica i Presentacions orals a tots els nivells i a ESO (curs i àmbits); verificar.
 
 - [x] Ampliar Gestions amb tres mòduls específics per a cadascun dels cursos 2n, 3r i 4t d’ESO i verificar-los.
