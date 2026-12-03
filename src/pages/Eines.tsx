@@ -7,21 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Languages, Loader2, Copy, Map, Gamepad2 } from "lucide-react";
+import { LANGUAGES } from "@/hooks/useLanguage";
 
 const TRANSLATE_LANGS = [
-  { code: "es", label: "Castellà" },
-  { code: "en", label: "Anglès" },
-  { code: "fr", label: "Francès" },
-  { code: "ca", label: "Català" },
-  { code: "ar", label: "Àrab" },
-  { code: "it", label: "Italià" },
-  { code: "pt", label: "Portuguès" },
+  ...Object.entries(LANGUAGES).map(([code, { name }]) => ({ code, label: name })),
   { code: "de", label: "Alemany" },
-  { code: "uk", label: "Ucraïnès" },
-  { code: "ro", label: "Romanès" },
-  { code: "zh", label: "Xinès" },
-  { code: "hi", label: "Hindi" },
-  { code: "ur", label: "Urdú" },
 ];
 
 async function callAI(action: "spellcheck" | "translate", text: string, targetLang?: string) {
