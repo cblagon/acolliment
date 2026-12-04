@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { LANGUAGES, useLanguages, type LangCode } from "@/hooks/useLanguage";
+import { useEsoTranslations } from "@/hooks/useEsoTranslations";
 
 type Tense = "present" | "passat" | "futur";
 type Family = "1a" | "2a" | "3a" | "irregular";
@@ -118,7 +120,60 @@ const TENSE_MARKERS: Record<Tense, { keywords: string[]; color: string }> = {
   futur: { keywords: ["demà", "després", "l'any que ve", "aviat"], color: "text-sky-600 dark:text-sky-400" },
 };
 
+const PATTERNS: Record<Family, Record<Tense, string>> = {
+                "1a": {
+                  present: "arrel + o / es / a / em / eu / en",
+                  passat: "vaig/vas/va… + infinitiu",
+                  futur: "infinitiu + é / às / à / em / eu / an",
+                },
+                "2a": {
+                  present: "arrel + o / s / — / em / eu / en",
+                  passat: "vaig/vas/va… + infinitiu",
+                  futur: "infinitiu + é / às / à / em / eu / an",
+                },
+                "3a": {
+                  present: "arrel (+eix) + o / es / — / im / iu / en",
+                  passat: "vaig/vas/va… + infinitiu",
+                  futur: "infinitiu + é / às / à / em / eu / an",
+                },
+                irregular: {
+                  present: "cal memoritzar cada forma",
+                  passat: "vaig/vas/va… + infinitiu (regular!)",
+                  futur: "arrel irregular + é / às / à / em / eu / an",
+                },
+              };
+
+const MEANINGS: Record<string, string> = {
+  CANTAR: "cantar", PARLAR: "parlar", "TÉMER": "tenir por", BEURE: "beure", DORMIR: "dormir",
+  SERVIR: "servir", SER: "ser, existir", ANAR: "anar, desplaçar-se", FER: "fer, crear", TENIR: "tenir, posseir",
+};
+
+const UI_TEXT = [
+  "Tornar a Eines", "Mapes conceptuals dels temps verbals", "Tria un temps verbal", "Marcadors temporals:",
+  "🎨 Famílies de verbs (colors)", "Totes", "Mostra-ho tot", "Acaba en", "ex:", "🧩 Patró general",
+  "💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.",
+  "Llengua de les explicacions:", "Traduint…", "No s'ha pogut traduir. Torna-ho a provar.", "Reintentar",
+  "especials",
+];
+
+const SOURCE_LINES: string[] = Array.from(new Set([
+  ...UI_TEXT,
+  ...TENSES.flatMap((t) => [t.label, t.desc]),
+  ...Object.values(FAMILIES).map((f) => f.label),
+  ...Object.values(TENSE_MARKERS).flatMap((m) => m.keywords),
+  ...Object.values(MEANINGS),
+  ...Object.values(PATTERNS).flatMap((p) => Object.values(p)),
+]));
+
 const MapesVerbs = () => {
+  const { helpLang } = useLanguages();
+  const [lang, setLang] = useState<LangCode>(helpLang);
+  const translation = useEsoTranslations(SOURCE_LINES, lang);
+  const tr = (text: string) => {
+    const i = SOURCE_LINES.indexOf(text);
+    return (i >= 0 && translation.lines?.[i]) || text;
+  };
+  const rtl = ["ar", "ur", "ps"].includes(lang);
   const [tense, setTense] = useState<Tense>("present");
   const [familyFilter, setFamilyFilter] = useState<Family | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -131,20 +186,32 @@ const MapesVerbs = () => {
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="container py-4 flex items-center justify-between gap-3 flex-wrap">
           <Link to="/eines" className="flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80">
-            <ArrowLeft className="w-4 h-4" /> Tornar a Eines
+            <ArrowLeft className="w-4 h-4" /> {tr("Tornar a Eines")}
           </Link>
           <div className="flex items-center gap-2">
             <span className="text-2xl">🗺️</span>
-            <h1 className="text-xl font-extrabold">Mapes conceptuals dels temps verbals</h1>
+            <h1 className="text-xl font-extrabold">{tr("Mapes conceptuals dels temps verbals")}</h1>
           </div>
           <div className="w-16" />
         </div>
       </header>
 
-      <main className="container py-8 space-y-8 max-w-6xl">
+      <main className="container py-8 space-y-8 max-w-6xl" dir={rtl ? "rtl" : "ltr"}>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+          <label htmlFor="verb-map-lang" className="font-semibold">{tr("Llengua de les explicacions:")}</label>
+          <select id="verb-map-lang" value={lang} onChange={(e) => setLang(e.target.value as LangCode)}
+            className="rounded-lg border border-border bg-card px-3 py-1.5">
+            {Object.entries(LANGUAGES).map(([code, { name }]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+          {translation.loading && <span className="text-muted-foreground">{tr("Traduint…")}</span>}
+          {translation.error && (
+            <span className="text-destructive">{tr("No s'ha pogut traduir. Torna-ho a provar.")}{" "}
+              <button onClick={translation.retry} className="underline font-semibold">{tr("Reintentar")}</button></span>
+          )}
+        </div>
         {/* Tense selector — the center of the conceptual map */}
         <section className="text-center space-y-4">
-          <h2 className="text-lg font-bold text-muted-foreground">Tria un temps verbal</h2>
+          <h2 className="text-lg font-bold text-muted-foreground">{tr("Tria un temps verbal")}</h2>
           <div className="flex justify-center gap-3 flex-wrap">
             {TENSES.map((t) => (
               <button
@@ -157,16 +224,16 @@ const MapesVerbs = () => {
                 }`}
               >
                 <span className="text-4xl">{t.emoji}</span>
-                <span className="font-extrabold text-lg">{t.label}</span>
-                <span className="text-xs text-muted-foreground">{t.desc}</span>
+                <span className="font-extrabold text-lg">{tr(t.label)}</span>
+                <span className="text-xs text-muted-foreground">{tr(t.desc)}</span>
               </button>
             ))}
           </div>
           <div className="flex justify-center gap-2 text-sm">
-            <span className="font-semibold">Marcadors temporals:</span>
+            <span className="font-semibold">{tr("Marcadors temporals:")}</span>
             {TENSE_MARKERS[tense].keywords.map((k) => (
               <span key={k} className={`font-bold ${TENSE_MARKERS[tense].color}`}>
-                · {k}
+                · {tr(k)}
               </span>
             ))}
           </div>
@@ -174,7 +241,7 @@ const MapesVerbs = () => {
 
         {/* Family legend */}
         <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
-          <h3 className="font-bold mb-3 text-center">🎨 Famílies de verbs (colors)</h3>
+          <h3 className="font-bold mb-3 text-center">{tr("🎨 Famílies de verbs (colors)")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <button
               onClick={() => setFamilyFilter("all")}
@@ -182,8 +249,8 @@ const MapesVerbs = () => {
                 familyFilter === "all" ? "border-foreground bg-muted" : "border-border hover:bg-muted/50"
               }`}
             >
-              <div className="font-bold text-sm">Totes</div>
-              <div className="text-xs text-muted-foreground">Mostra-ho tot</div>
+              <div className="font-bold text-sm">{tr("Totes")}</div>
+              <div className="text-xs text-muted-foreground">{tr("Mostra-ho tot")}</div>
             </button>
             {(Object.keys(FAMILIES) as Family[]).map((f) => {
               const info = FAMILIES[f];
@@ -198,10 +265,10 @@ const MapesVerbs = () => {
                 >
                   <div className="flex items-center gap-2">
                     <span className={`w-4 h-4 rounded-full ${info.color}`} />
-                    <span className="font-bold text-sm">{info.label}</span>
+                    <span className="font-bold text-sm">{tr(info.label)}</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    Acaba en <b>{info.ending}</b> · ex: <i>{info.example}</i>
+                    {tr("Acaba en")} <b>{info.ending === "especials" ? tr("especials") : info.ending}</b> · {tr("ex:")} <i>{info.example}</i>
                   </div>
                 </button>
               );
@@ -217,7 +284,7 @@ const MapesVerbs = () => {
               <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
               <div className="relative flex flex-col items-center justify-center w-40 h-40 rounded-full bg-primary text-primary-foreground shadow-2xl border-4 border-background">
                 <span className="text-5xl">{currentTense.emoji}</span>
-                <span className="text-xl font-extrabold">{currentTense.label}</span>
+                <span className="text-xl font-extrabold">{tr(currentTense.label)}</span>
               </div>
             </div>
           </div>
@@ -247,7 +314,7 @@ const MapesVerbs = () => {
                           <span className={`w-3 h-3 rounded-full ${info.color}`} />
                           <h4 className="font-extrabold text-lg">{v.infinitive}</h4>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">{v.meaning}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
                       </div>
                       <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
                         {info.ending}
@@ -274,39 +341,17 @@ const MapesVerbs = () => {
 
         {/* Pattern summary per family */}
         <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
-          <h3 className="font-bold text-lg mb-4">🧩 Patró general — {currentTense.label}</h3>
+          <h3 className="font-bold text-lg mb-4">{tr("🧩 Patró general")} — {tr(currentTense.label)}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             {(Object.keys(FAMILIES) as Family[]).map((f) => {
               const info = FAMILIES[f];
-              const patterns: Record<Family, Record<Tense, string>> = {
-                "1a": {
-                  present: "arrel + o / es / a / em / eu / en",
-                  passat: "vaig/vas/va… + infinitiu",
-                  futur: "infinitiu + é / às / à / em / eu / an",
-                },
-                "2a": {
-                  present: "arrel + o / s / — / em / eu / en",
-                  passat: "vaig/vas/va… + infinitiu",
-                  futur: "infinitiu + é / às / à / em / eu / an",
-                },
-                "3a": {
-                  present: "arrel (+eix) + o / es / — / im / iu / en",
-                  passat: "vaig/vas/va… + infinitiu",
-                  futur: "infinitiu + é / às / à / em / eu / an",
-                },
-                irregular: {
-                  present: "cal memoritzar cada forma",
-                  passat: "vaig/vas/va… + infinitiu (regular!)",
-                  futur: "arrel irregular + é / às / à / em / eu / an",
-                },
-              };
               return (
                 <div key={f} className={`rounded-xl p-3 ${info.bg} border border-border`}>
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`w-3 h-3 rounded-full ${info.color}`} />
-                    <span className="font-bold text-sm">{info.label}</span>
+                    <span className="font-bold text-sm">{tr(info.label)}</span>
                   </div>
-                  <p className="text-xs leading-relaxed">{patterns[f][tense]}</p>
+                  <p className="text-xs leading-relaxed">{tr(PATTERNS[f][tense])}</p>
                 </div>
               );
             })}
@@ -314,7 +359,7 @@ const MapesVerbs = () => {
         </section>
 
         <p className="text-center text-xs text-muted-foreground">
-          💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.
+          {tr("💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.")}
         </p>
       </main>
     </div>
