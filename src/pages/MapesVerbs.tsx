@@ -174,6 +174,15 @@ const MapesVerbs = () => {
     return (i >= 0 && translation.lines?.[i]) || text;
   };
   const rtl = ["ar", "ur", "ps"].includes(lang);
+  const verbLines = VERBS.flatMap((v) => [
+    `${v.infinitive.toLowerCase()} (infinitiu)`,
+    ...v[tense].map((form, i) => `${PRONOUNS[i].split("/")[0]} ${form.replace(/,\s*$/, "").trim()}`),
+  ]);
+  const verbTranslation = useEsoTranslations(verbLines, lang);
+  const verbLine = (v: VerbData, i: number) => {
+    const idx = VERBS.indexOf(v) * 7 + i;
+    return verbTranslation.lines?.[idx];
+  };
   const [tense, setTense] = useState<Tense>("present");
   const [familyFilter, setFamilyFilter] = useState<Family | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -312,9 +321,9 @@ const MapesVerbs = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className={`w-3 h-3 rounded-full ${info.color}`} />
-                          <h4 className="font-extrabold text-lg">{v.infinitive}</h4>
+                          <h4 className="font-extrabold text-lg">{verbLine(v, 0)?.replace(/\s*\(.*\)\s*$/, "").toUpperCase() ?? v.infinitive}</h4>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{lang === "ca" ? "" : `${v.infinitive} · `}{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
                       </div>
                       <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
                         {info.ending}
@@ -328,8 +337,14 @@ const MapesVerbs = () => {
                         key={i}
                         className="flex items-baseline gap-2 text-sm bg-background/70 rounded-lg px-2.5 py-1.5"
                       >
-                        <span className="text-xs text-muted-foreground w-20 shrink-0">{PRONOUNS[i]}</span>
-                        <span className="font-bold text-foreground">{form.trim()}</span>
+                        {verbLine(v, i + 1) ? (
+                          <span className="font-bold text-foreground">{verbLine(v, i + 1)}</span>
+                        ) : (
+                          <>
+                            <span className="text-xs text-muted-foreground w-20 shrink-0">{PRONOUNS[i]}</span>
+                            <span className="font-bold text-foreground">{form.replace(/,\s*$/, "").trim()}</span>
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>
