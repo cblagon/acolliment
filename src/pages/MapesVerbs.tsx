@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { LANGUAGES, useLanguages, type LangCode } from "@/hooks/useLanguage";
 import { useEsoTranslations } from "@/hooks/useEsoTranslations";
 
@@ -152,7 +153,7 @@ const UI_TEXT = [
   "Tornar a Eines", "Mapes conceptuals dels temps verbals", "Tria un temps verbal", "Marcadors temporals:",
   "🎨 Famílies de verbs (colors)", "Totes", "Mostra-ho tot", "Acaba en", "ex:", "🧩 Patró general",
   "💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.",
-  "Llengua de les explicacions:", "Traduint…", "No s'ha pogut traduir. Torna-ho a provar.", "Reintentar",
+  "Llengua dels verbs:", "Llengua de les explicacions:", "Traduint…", "No s'ha pogut traduir. Torna-ho a provar.", "Reintentar",
   "especials",
 ];
 
@@ -166,7 +167,9 @@ const SOURCE_LINES: string[] = Array.from(new Set([
 ]));
 
 const MapesVerbs = () => {
-  const { helpLang } = useLanguages();
+  const { targetLang, helpLang } = useLanguages();
+  const [verbLang, setVerbLang] = useState<LangCode>(targetLang);
+  const [tense, setTense] = useState<Tense>("present");
   const [lang, setLang] = useState<LangCode>(helpLang);
   const translation = useEsoTranslations(SOURCE_LINES, lang);
   const tr = (text: string) => {
@@ -176,19 +179,18 @@ const MapesVerbs = () => {
   const rtl = ["ar", "ur", "ps"].includes(lang);
   const verbLines = VERBS.flatMap((v) => [
     `${v.infinitive.toLowerCase()} (infinitiu)`,
-    ...v[tense].map((form, i) => `${PRONOUNS[i].split("/")[0]} ${form.replace(/,\s*$/, "").trim()}`),
+    ...v[tense].map((form, i) => `${PRONOUNS[i]} ${form.replace(/,\s*$/, "").trim()}`),
   ]);
-  const verbTranslation = useEsoTranslations(verbLines, lang);
+  const verbTranslation = useEsoTranslations(verbLines, verbLang);
   const verbLine = (v: VerbData, i: number) => {
     const idx = VERBS.indexOf(v) * 7 + i;
     return verbTranslation.lines?.[idx];
   };
-  const [tense, setTense] = useState<Tense>("present");
   const [familyFilter, setFamilyFilter] = useState<Family | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const filtered = familyFilter === "all" ? VERBS : VERBS.filter((v) => v.family === familyFilter);
-  const currentTense = TENSES.find((t) => t.id === tense)!;
+  const filtered = verbLang !== "ca" || familyFilter === "all" ? VERBS : VERBS.filter((v) => v.family === familyFilter);
+  const currentTense = TENSES.find((t) => t.id === tense) ?? TENSES[0];
 
   return (
     <div className="min-h-screen bg-background">
@@ -207,15 +209,20 @@ const MapesVerbs = () => {
 
       <main className="container py-8 space-y-8 max-w-6xl" dir={rtl ? "rtl" : "ltr"}>
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+          <label htmlFor="verb-target-lang" className="font-semibold">{tr("Llengua dels verbs:")}</label>
+          <select id="verb-target-lang" value={verbLang} onChange={(e) => setVerbLang(e.target.value as LangCode)}
+            className="max-w-full rounded-lg border border-border bg-card px-3 py-1.5">
+            {Object.entries(LANGUAGES).map(([code, { name }]) => <option key={code} value={code}>{name}</option>)}
+          </select>
           <label htmlFor="verb-map-lang" className="font-semibold">{tr("Llengua de les explicacions:")}</label>
           <select id="verb-map-lang" value={lang} onChange={(e) => setLang(e.target.value as LangCode)}
             className="rounded-lg border border-border bg-card px-3 py-1.5">
             {Object.entries(LANGUAGES).map(([code, { name }]) => <option key={code} value={code}>{name}</option>)}
           </select>
-          {translation.loading && <span className="text-muted-foreground">{tr("Traduint…")}</span>}
-          {translation.error && (
+          {(translation.loading || verbTranslation.loading) && <span className="text-muted-foreground">{tr("Traduint…")}</span>}
+          {(translation.error || verbTranslation.error) && (
             <span className="text-destructive">{tr("No s'ha pogut traduir. Torna-ho a provar.")}{" "}
-              <button onClick={translation.retry} className="underline font-semibold">{tr("Reintentar")}</button></span>
+              <Button variant="ghost" onClick={() => { translation.retry(); verbTranslation.retry(); }} className="underline font-semibold">{tr("Reintentar")}</Button></span>
           )}
         </div>
         {/* Tense selector — the center of the conceptual map */}
@@ -223,10 +230,10 @@ const MapesVerbs = () => {
           <h2 className="text-lg font-bold text-muted-foreground">{tr("Tria un temps verbal")}</h2>
           <div className="flex justify-center gap-3 flex-wrap">
             {TENSES.map((t) => (
-              <button
+              <Button variant="ghost"
                 key={t.id}
                 onClick={() => setTense(t.id)}
-                className={`flex flex-col items-center gap-1 px-6 py-4 rounded-2xl transition-all active:scale-95 border-2 ${
+                className={`h-auto flex flex-col items-center gap-1 px-6 py-4 rounded-2xl transition-all active:scale-95 border-2 ${
                   tense === t.id
                     ? "border-primary bg-primary/10 shadow-lg scale-105"
                     : "border-border bg-card hover:border-primary/40"
@@ -235,10 +242,10 @@ const MapesVerbs = () => {
                 <span className="text-4xl">{t.emoji}</span>
                 <span className="font-extrabold text-lg">{tr(t.label)}</span>
                 <span className="text-xs text-muted-foreground">{tr(t.desc)}</span>
-              </button>
+              </Button>
             ))}
           </div>
-          <div className="flex justify-center gap-2 text-sm">
+          <div className="flex flex-wrap justify-center gap-2 text-sm">
             <span className="font-semibold">{tr("Marcadors temporals:")}</span>
             {TENSE_MARKERS[tense].keywords.map((k) => (
               <span key={k} className={`font-bold ${TENSE_MARKERS[tense].color}`}>
@@ -248,27 +255,27 @@ const MapesVerbs = () => {
           </div>
         </section>
 
-        {/* Family legend */}
-        <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
+        {/* Catalan conjugation families do not apply to other languages. */}
+        {verbLang === "ca" && <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
           <h3 className="font-bold mb-3 text-center">{tr("🎨 Famílies de verbs (colors)")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <button
+            <Button variant="ghost"
               onClick={() => setFamilyFilter("all")}
-              className={`p-3 rounded-xl border-2 transition-all ${
+              className={`h-auto block p-3 rounded-xl border-2 transition-all ${
                 familyFilter === "all" ? "border-foreground bg-muted" : "border-border hover:bg-muted/50"
               }`}
             >
               <div className="font-bold text-sm">{tr("Totes")}</div>
               <div className="text-xs text-muted-foreground">{tr("Mostra-ho tot")}</div>
-            </button>
+            </Button>
             {(Object.keys(FAMILIES) as Family[]).map((f) => {
               const info = FAMILIES[f];
               const active = familyFilter === f;
               return (
-                <button
+                <Button variant="ghost"
                   key={f}
                   onClick={() => setFamilyFilter(f)}
-                  className={`p-3 rounded-xl border-2 transition-all text-left ${
+                  className={`h-auto block p-3 rounded-xl border-2 transition-all text-left ${
                     active ? "border-foreground shadow-md" : "border-border hover:bg-muted/50"
                   } ${info.bg}`}
                 >
@@ -279,12 +286,13 @@ const MapesVerbs = () => {
                   <div className="text-xs text-muted-foreground mt-1">
                     {tr("Acaba en")} <b>{info.ending === "especials" ? tr("especials") : info.ending}</b> · {tr("ex:")} <i>{info.example}</i>
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
         </section>
 
+        }
         {/* Conceptual map: central tense node + verb branches */}
         <section className="relative rounded-3xl border-2 border-border bg-card p-6 md:p-10 shadow-lg overflow-hidden">
           {/* Central node */}
@@ -299,7 +307,8 @@ const MapesVerbs = () => {
           </div>
 
           {/* Branches: one card per verb, colored by family */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {verbTranslation.lines && <div dir={["ar", "ha", "ur", "ps"].includes(verbLang) ? "rtl" : "ltr"}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((v) => {
               const info = FAMILIES[v.family];
               const forms = v[tense];
@@ -313,9 +322,9 @@ const MapesVerbs = () => {
                 >
                   {/* Family color bar */}
                   <div className={`absolute top-0 left-0 right-0 h-1.5 rounded-t-2xl ${info.color}`} />
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setExpanded(isOpen ? null : v.infinitive)}
-                    className="w-full text-left"
+                    className="h-auto block w-full whitespace-normal p-0 text-left"
                   >
                     <div className="flex items-center justify-between mt-1">
                       <div>
@@ -323,13 +332,13 @@ const MapesVerbs = () => {
                           <span className={`w-3 h-3 rounded-full ${info.color}`} />
                           <h4 className="font-extrabold text-lg">{verbLine(v, 0)?.replace(/\s*\(.*\)\s*$/, "").toUpperCase() ?? v.infinitive}</h4>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">{lang === "ca" ? "" : `${v.infinitive} · `}{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
                       </div>
-                      <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
+                      {verbLang === "ca" && <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
                         {info.ending}
-                      </span>
+                      </span>}
                     </div>
-                  </button>
+                  </Button>
 
                   <div className="mt-3 grid grid-cols-1 gap-1.5">
                     {forms.map((form, i) => (
@@ -351,11 +360,11 @@ const MapesVerbs = () => {
                 </div>
               );
             })}
-          </div>
+          </div>}
         </section>
 
         {/* Pattern summary per family */}
-        <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
+        {verbLang === "ca" && <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
           <h3 className="font-bold text-lg mb-4">{tr("🧩 Patró general")} — {tr(currentTense.label)}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             {(Object.keys(FAMILIES) as Family[]).map((f) => {
@@ -373,6 +382,7 @@ const MapesVerbs = () => {
           </div>
         </section>
 
+        }
         <p className="text-center text-xs text-muted-foreground">
           {tr("💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.")}
         </p>
