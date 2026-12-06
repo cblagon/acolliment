@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, useLanguages, type LangCode } from "@/hooks/useLanguage";
 import { useEsoTranslations } from "@/hooks/useEsoTranslations";
+import { CURATED_VERB_MAPS, type VerbKey } from "@/data/verbMaps";
 
 type Tense = "present" | "passat" | "futur";
 type Family = "1a" | "2a" | "3a" | "irregular";
@@ -154,7 +155,7 @@ const UI_TEXT = [
   "🎨 Famílies de verbs (colors)", "Totes", "Mostra-ho tot", "Acaba en", "ex:", "🧩 Patró general",
   "💡 Clica els verbs per veure la conjugació completa. Canvia de temps o filtra per família per comparar patrons.",
   "Llengua dels verbs:", "Llengua de les explicacions:", "Traduint…", "No s'ha pogut traduir. Torna-ho a provar.", "Reintentar",
-  "especials",
+  "especials", "Regulars",
 ];
 
 const SOURCE_LINES: string[] = Array.from(new Set([
@@ -177,19 +178,28 @@ const MapesVerbs = () => {
     return (i >= 0 && translation.lines?.[i]) || text;
   };
   const rtl = ["ar", "ur", "ps"].includes(lang);
-  const verbLines = VERBS.flatMap((v) => [
+  const curated = verbLang === "ca" ? undefined : CURATED_VERB_MAPS[verbLang];
+  const verbLines = curated ? [] : VERBS.flatMap((v) => [
     `${v.infinitive.toLowerCase()} (infinitiu)`,
     ...v[tense].map((form, i) => `${PRONOUNS[i]} ${form.replace(/,\s*$/, "").trim()}`),
   ]);
   const verbTranslation = useEsoTranslations(verbLines, verbLang);
   const verbLine = (v: VerbData, i: number) => {
+    if (curated) {
+      const cv = curated.verbs[v.infinitive as VerbKey];
+      return i === 0 ? cv.infinitive : cv[tense][i - 1];
+    }
     const idx = VERBS.indexOf(v) * 7 + i;
     return verbTranslation.lines?.[idx];
   };
   const [familyFilter, setFamilyFilter] = useState<Family | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const filtered = verbLang !== "ca" || familyFilter === "all" ? VERBS : VERBS.filter((v) => v.family === familyFilter);
+  const familyOf = (v: VerbData): Family => (curated ? curated.verbs[v.infinitive as VerbKey].family : v.family);
+  const familyInfo = (f: Family) => ({ ...FAMILIES[f], ...(curated?.families[f] ?? {}) });
+  const familyKeys = (Object.keys(FAMILIES) as Family[]).filter((f) => !curated || curated.families[f]);
+  const showFamilies = verbLang === "ca" || !!curated;
+  const filtered = !showFamilies || familyFilter === "all" ? VERBS : VERBS.filter((v) => familyOf(v) === familyFilter);
   const currentTense = TENSES.find((t) => t.id === tense) ?? TENSES[0];
 
   return (
@@ -255,8 +265,8 @@ const MapesVerbs = () => {
           </div>
         </section>
 
-        {/* Catalan conjugation families do not apply to other languages. */}
-        {verbLang === "ca" && <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
+        {/* Families come from Catalan or from each language's curated map. */}
+        {showFamilies && <section className="rounded-2xl border-2 border-border bg-card p-5 shadow-sm">
           <h3 className="font-bold mb-3 text-center">{tr("🎨 Famílies de verbs (colors)")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Button variant="ghost"
@@ -268,8 +278,8 @@ const MapesVerbs = () => {
               <div className="font-bold text-sm">{tr("Totes")}</div>
               <div className="text-xs text-muted-foreground">{tr("Mostra-ho tot")}</div>
             </Button>
-            {(Object.keys(FAMILIES) as Family[]).map((f) => {
-              const info = FAMILIES[f];
+            {familyKeys.map((f) => {
+              const info = familyInfo(f);
               const active = familyFilter === f;
               return (
                 <Button variant="ghost"
@@ -310,7 +320,7 @@ const MapesVerbs = () => {
           {verbTranslation.lines && <div dir={["ar", "ha", "ur", "ps"].includes(verbLang) ? "rtl" : "ltr"}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((v) => {
-              const info = FAMILIES[v.family];
+              const info = familyInfo(familyOf(v));
               const forms = v[tense];
               const isOpen = expanded === v.infinitive;
               return (
@@ -334,7 +344,7 @@ const MapesVerbs = () => {
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">{tr(MEANINGS[v.infinitive])} {v.meaning.match(/\p{Extended_Pictographic}/u)?.[0] ?? ""}</p>
                       </div>
-                      {verbLang === "ca" && <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
+                      {showFamilies && <span className="text-xs font-bold px-2 py-1 rounded-full bg-background/60">
                         {info.ending}
                       </span>}
                     </div>

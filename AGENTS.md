@@ -8,3 +8,4 @@
 - Derive spellchecker languages from the shared platform registry and pass the selected language to server-side correction without translation; default to the learning language to match the student's context.
 - Hangman uses exact curated target-language vocabulary by level, never fallback translations; segment Unicode graphemes and derive playable keys from the word pool so every script is solvable offline.
 - Verb maps translate full subject-and-verb forms into the selected learning language independently of help-language UI, cache by source/language, and show Catalan-specific families only for Catalan to avoid teaching incorrect endings.
+- Verb maps use hand-written conjugations from `src/data/verbMaps.ts` (keyed by the Catalan infinitive) when a language has one, falling back to AI translation only for the rest, so learners see reliable forms.

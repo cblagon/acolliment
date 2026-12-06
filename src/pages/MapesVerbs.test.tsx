@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { LANGUAGES } from "@/hooks/useLanguage";
 import { invokeQueued } from "@/lib/aiQueue";
 import MapesVerbs from "./MapesVerbs";
+import { CURATED_VERB_MAPS } from "@/data/verbMaps";
 vi.mock("@/lib/aiQueue", () => ({ invokeQueued: vi.fn() }));
 afterEach(() => { cleanup(); localStorage.clear(); vi.clearAllMocks(); });
 it.each(Object.keys(LANGUAGES))("uses %s for verbs independently of Catalan help", async (code) => {
@@ -13,7 +14,10 @@ it.each(Object.keys(LANGUAGES))("uses %s for verbs independently of Catalan help
   render(<MemoryRouter><MapesVerbs /></MemoryRouter>);
   expect((screen.getByLabelText("Llengua dels verbs:") as HTMLSelectElement).value).toBe(code);
   expect((screen.getByLabelText("Llengua de les explicacions:") as HTMLSelectElement).value).toBe("ca");
-  if (code === "ca") {
+  if (code in CURATED_VERB_MAPS) {
+    expect(screen.getByText(CURATED_VERB_MAPS[code as keyof typeof CURATED_VERB_MAPS]!.verbs.CANTAR.present[0])).toBeInTheDocument();
+    expect(invokeQueued).not.toHaveBeenCalledWith("ai-text-tools", expect.objectContaining({ targetLang: code, lines: expect.arrayContaining(["jo canto"]) }));
+  } else if (code === "ca") {
     expect(invokeQueued).not.toHaveBeenCalled();
     expect(screen.getByText("jo canto")).toBeInTheDocument();
   } else {
@@ -24,12 +28,22 @@ it.each(Object.keys(LANGUAGES))("uses %s for verbs independently of Catalan help
 it("translates the selected tense and clears old language forms when switching", async () => {
   localStorage.setItem("apren-help-lang", "ca");
   localStorage.setItem("apren-target-lang", "en");
-  vi.mocked(invokeQueued).mockImplementation(async (_fn, body: any) => ({ lines: body.lines.map((s: string) => `${body.targetLang}: ${s}`) }));
   render(<MemoryRouter><MapesVerbs /></MemoryRouter>);
-  await screen.findByText("en: jo canto");
+  await screen.findByText("I sing");
   fireEvent.click(screen.getByRole("button", { name: /Futur/ }));
-  await screen.findByText("en: jo cantaré");
+  await screen.findByText("I will sing");
   fireEvent.change(screen.getByLabelText("Llengua dels verbs:"), { target: { value: "gl" } });
-  await screen.findByText("gl: jo cantaré");
-  expect(screen.queryByText("en: jo cantaré")).not.toBeInTheDocument();
+  await screen.findByText("eu cantarei");
+  expect(screen.queryByText("I will sing")).not.toBeInTheDocument();
+});
+
+it("uses real Spanish, French and Valencian forms", async () => {
+  localStorage.setItem("apren-help-lang", "ca");
+  localStorage.setItem("apren-target-lang", "es");
+  render(<MemoryRouter><MapesVerbs /></MemoryRouter>);
+  expect(screen.getByText("yo tengo")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Llengua dels verbs:"), { target: { value: "fr" } });
+  expect(await screen.findByText("j'ai")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Llengua dels verbs:"), { target: { value: "va" } });
+  expect(await screen.findByText("jo servisc")).toBeInTheDocument();
 });
