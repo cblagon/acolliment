@@ -164,5 +164,161 @@ const va: CuratedVerbMap = {
   ]),
 };
 
+// Brazilian Portuguese (você/vocês)
+const BR_P = ["eu", "você", "ele/ela", "nós", "vocês", "eles/elas"];
+const br6 = (a: string, b: string, c: string, d: string) => [a, b, b, c, d, d];
+const brFut = (s: string) => br6(`${s}ei`, `${s}á`, `${s}emos`, `${s}ão`);
+const ptBR: CuratedVerbMap = {
+  families: pt.families,
+  verbs: build(BR_P, [
+    ["CANTAR", "cantar", "1a", br6("canto", "canta", "cantamos", "cantam"), br6("cantei", "cantou", "cantamos", "cantaram"), brFut("cantar")],
+    ["PARLAR", "falar", "1a", br6("falo", "fala", "falamos", "falam"), br6("falei", "falou", "falamos", "falaram"), brFut("falar")],
+    ["TÉMER", "temer", "2a", br6("temo", "teme", "tememos", "temem"), br6("temi", "temeu", "tememos", "temeram"), brFut("temer")],
+    ["BEURE", "beber", "2a", br6("bebo", "bebe", "bebemos", "bebem"), br6("bebi", "bebeu", "bebemos", "beberam"), brFut("beber")],
+    ["DORMIR", "dormir", "3a", br6("durmo", "dorme", "dormimos", "dormem"), br6("dormi", "dormiu", "dormimos", "dormiram"), brFut("dormir")],
+    ["SERVIR", "servir", "3a", br6("sirvo", "serve", "servimos", "servem"), br6("servi", "serviu", "servimos", "serviram"), brFut("servir")],
+    ["SER", "ser", "irregular", br6("sou", "é", "somos", "são"), br6("fui", "foi", "fomos", "foram"), brFut("ser")],
+    ["ANAR", "ir", "irregular", br6("vou", "vai", "vamos", "vão"), br6("fui", "foi", "fomos", "foram"), brFut("ir")],
+    ["FER", "fazer", "irregular", br6("faço", "faz", "fazemos", "fazem"), br6("fiz", "fez", "fizemos", "fizeram"), brFut("far")],
+    ["TENIR", "ter", "irregular", br6("tenho", "tem", "temos", "têm"), br6("tive", "teve", "tivemos", "tiveram"), brFut("ter")],
+  ]),
+};
+
+// Romanian (perfect compus + viitor literar)
+const RO_P = ["eu", "tu", "el/ea", "noi", "voi", "ei/ele"];
+const roPast = (part: string) => ["am", "ai", "a", "am", "ați", "au"].map((a) => `${a} ${part}`);
+const roFut = (inf: string) => ["voi", "vei", "va", "vom", "veți", "vor"].map((a) => `${a} ${inf}`);
+const ro: CuratedVerbMap = {
+  families: { "1a": { ending: "-A", example: "a cânta" }, "2a": { ending: "-E / -EA", example: "a face" }, "3a": { ending: "-I", example: "a dormi" }, irregular: { ending: "neregulate", example: "a fi, a avea, a bea" } },
+  verbs: build(RO_P, [
+    ["CANTAR", "a cânta", "1a", ["cânt", "cânți", "cântă", "cântăm", "cântați", "cântă"], roPast("cântat"), roFut("cânta")],
+    ["PARLAR", "a vorbi", "3a", ["vorbesc", "vorbești", "vorbește", "vorbim", "vorbiți", "vorbesc"], roPast("vorbit"), roFut("vorbi")],
+    ["TÉMER", "a se teme", "2a", ["mă tem", "te temi", "se teme", "ne temem", "vă temeți", "se tem"], ["m-am temut", "te-ai temut", "s-a temut", "ne-am temut", "v-ați temut", "s-au temut"], ["mă voi teme", "te vei teme", "se va teme", "ne vom teme", "vă veți teme", "se vor teme"]],
+    ["BEURE", "a bea", "irregular", ["beau", "bei", "bea", "bem", "beți", "beau"], roPast("băut"), roFut("bea")],
+    ["DORMIR", "a dormi", "3a", ["dorm", "dormi", "doarme", "dormim", "dormiți", "dorm"], roPast("dormit"), roFut("dormi")],
+    ["SERVIR", "a servi", "3a", ["servesc", "servești", "servește", "servim", "serviți", "servesc"], roPast("servit"), roFut("servi")],
+    ["SER", "a fi", "irregular", ["sunt", "ești", "este", "suntem", "sunteți", "sunt"], roPast("fost"), roFut("fi")],
+    ["ANAR", "a merge", "2a", ["merg", "mergi", "merge", "mergem", "mergeți", "merg"], roPast("mers"), roFut("merge")],
+    ["FER", "a face", "2a", ["fac", "faci", "face", "facem", "faceți", "fac"], roPast("făcut"), roFut("face")],
+    ["TENIR", "a avea", "irregular", ["am", "ai", "are", "avem", "aveți", "au"], roPast("avut"), roFut("avea")],
+  ]),
+};
+
+// Ukrainian (минулий час: чоловічий/жіночий рід)
+const UK_P = ["я", "ти", "він/вона", "ми", "ви", "вони"];
+const ukPast = (m: string, f: string, pl: string) => [`${m}/${f}`, `${m}/${f}`, `${m}/${f}`, pl, pl, pl];
+const ukFut = (inf: string) => ["буду", "будеш", "буде", "будемо", "будете", "будуть"].map((a) => `${a} ${inf}`);
+const uk: CuratedVerbMap = {
+  families: { "1a": { label: "I дієвідміна", ending: "-еш, -є", example: "співати" }, "2a": { label: "II дієвідміна", ending: "-иш, -ить", example: "говорити" }, irregular: { ending: "особливі", example: "бути, іти" } },
+  verbs: build(UK_P, [
+    ["CANTAR", "співати", "1a", ["співаю", "співаєш", "співає", "співаємо", "співаєте", "співають"], ukPast("співав", "співала", "співали"), ukFut("співати")],
+    ["PARLAR", "говорити", "2a", ["говорю", "говориш", "говорить", "говоримо", "говорите", "говорять"], ukPast("говорив", "говорила", "говорили"), ukFut("говорити")],
+    ["TÉMER", "боятися", "2a", ["боюся", "боїшся", "боїться", "боїмося", "боїтеся", "бояться"], ukPast("боявся", "боялася", "боялися"), ukFut("боятися")],
+    ["BEURE", "пити", "1a", ["п'ю", "п'єш", "п'є", "п'ємо", "п'єте", "п'ють"], ukPast("пив", "пила", "пили"), ukFut("пити")],
+    ["DORMIR", "спати", "2a", ["сплю", "спиш", "спить", "спимо", "спите", "сплять"], ukPast("спав", "спала", "спали"), ukFut("спати")],
+    ["SERVIR", "служити", "2a", ["служу", "служиш", "служить", "служимо", "служите", "служать"], ukPast("служив", "служила", "служили"), ukFut("служити")],
+    ["SER", "бути", "irregular", ["є", "є", "є", "є", "є", "є"], ukPast("був", "була", "були"), ["буду", "будеш", "буде", "будемо", "будете", "будуть"]],
+    ["ANAR", "іти", "irregular", ["іду", "ідеш", "іде", "ідемо", "ідете", "ідуть"], ukPast("ішов", "ішла", "ішли"), ["піду", "підеш", "піде", "підемо", "підете", "підуть"]],
+    ["FER", "робити", "2a", ["роблю", "робиш", "робить", "робимо", "робите", "роблять"], ukPast("робив", "робила", "робили"), ukFut("робити")],
+    ["TENIR", "мати", "1a", ["маю", "маєш", "має", "маємо", "маєте", "мають"], ukPast("мав", "мала", "мали"), ukFut("мати")],
+  ]),
+};
+
+// Greek (αόριστος + απλός μέλλοντας)
+const EL_P = ["εγώ", "εσύ", "αυτός/αυτή", "εμείς", "εσείς", "αυτοί/αυτές"];
+const elFut = (f: string[]) => f.map((x) => `θα ${x}`);
+const el: CuratedVerbMap = {
+  families: { "1a": { label: "Συζυγία Α", ending: "-ω", example: "κάνω" }, "2a": { label: "Συζυγία Β", ending: "-άω / -ώ", example: "μιλάω" }, "3a": { label: "Παθητικά", ending: "-μαι", example: "φοβάμαι" }, irregular: { ending: "ανώμαλα", example: "είμαι, πηγαίνω" } },
+  verbs: build(EL_P, [
+    ["CANTAR", "τραγουδώ", "2a", ["τραγουδώ", "τραγουδάς", "τραγουδά", "τραγουδάμε", "τραγουδάτε", "τραγουδούν"], ["τραγούδησα", "τραγούδησες", "τραγούδησε", "τραγουδήσαμε", "τραγουδήσατε", "τραγούδησαν"], elFut(["τραγουδήσω", "τραγουδήσεις", "τραγουδήσει", "τραγουδήσουμε", "τραγουδήσετε", "τραγουδήσουν"])],
+    ["PARLAR", "μιλάω", "2a", ["μιλάω", "μιλάς", "μιλάει", "μιλάμε", "μιλάτε", "μιλάνε"], ["μίλησα", "μίλησες", "μίλησε", "μιλήσαμε", "μιλήσατε", "μίλησαν"], elFut(["μιλήσω", "μιλήσεις", "μιλήσει", "μιλήσουμε", "μιλήσετε", "μιλήσουν"])],
+    ["TÉMER", "φοβάμαι", "3a", ["φοβάμαι", "φοβάσαι", "φοβάται", "φοβόμαστε", "φοβάστε", "φοβούνται"], ["φοβήθηκα", "φοβήθηκες", "φοβήθηκε", "φοβηθήκαμε", "φοβηθήκατε", "φοβήθηκαν"], elFut(["φοβηθώ", "φοβηθείς", "φοβηθεί", "φοβηθούμε", "φοβηθείτε", "φοβηθούν"])],
+    ["BEURE", "πίνω", "1a", ["πίνω", "πίνεις", "πίνει", "πίνουμε", "πίνετε", "πίνουν"], ["ήπια", "ήπιες", "ήπιε", "ήπιαμε", "ήπιατε", "ήπιαν"], elFut(["πιω", "πιεις", "πιει", "πιούμε", "πιείτε", "πιουν"])],
+    ["DORMIR", "κοιμάμαι", "3a", ["κοιμάμαι", "κοιμάσαι", "κοιμάται", "κοιμόμαστε", "κοιμάστε", "κοιμούνται"], ["κοιμήθηκα", "κοιμήθηκες", "κοιμήθηκε", "κοιμηθήκαμε", "κοιμηθήκατε", "κοιμήθηκαν"], elFut(["κοιμηθώ", "κοιμηθείς", "κοιμηθεί", "κοιμηθούμε", "κοιμηθείτε", "κοιμηθούν"])],
+    ["SERVIR", "σερβίρω", "1a", ["σερβίρω", "σερβίρεις", "σερβίρει", "σερβίρουμε", "σερβίρετε", "σερβίρουν"], ["σέρβιρα", "σέρβιρες", "σέρβιρε", "σερβίραμε", "σερβίρατε", "σέρβιραν"], elFut(["σερβίρω", "σερβίρεις", "σερβίρει", "σερβίρουμε", "σερβίρετε", "σερβίρουν"])],
+    ["SER", "είμαι", "irregular", ["είμαι", "είσαι", "είναι", "είμαστε", "είστε", "είναι"], ["ήμουν", "ήσουν", "ήταν", "ήμασταν", "ήσασταν", "ήταν"], elFut(["είμαι", "είσαι", "είναι", "είμαστε", "είστε", "είναι"])],
+    ["ANAR", "πηγαίνω", "irregular", ["πηγαίνω", "πηγαίνεις", "πηγαίνει", "πηγαίνουμε", "πηγαίνετε", "πηγαίνουν"], ["πήγα", "πήγες", "πήγε", "πήγαμε", "πήγατε", "πήγαν"], elFut(["πάω", "πας", "πάει", "πάμε", "πάτε", "πάνε"])],
+    ["FER", "κάνω", "1a", ["κάνω", "κάνεις", "κάνει", "κάνουμε", "κάνετε", "κάνουν"], ["έκανα", "έκανες", "έκανε", "κάναμε", "κάνατε", "έκαναν"], elFut(["κάνω", "κάνεις", "κάνει", "κάνουμε", "κάνετε", "κάνουν"])],
+    ["TENIR", "έχω", "1a", ["έχω", "έχεις", "έχει", "έχουμε", "έχετε", "έχουν"], ["είχα", "είχες", "είχε", "είχαμε", "είχατε", "είχαν"], elFut(["έχω", "έχεις", "έχει", "έχουμε", "έχετε", "έχουν"])],
+  ]),
+};
+
+// Arabic (فصحى: مضارع، ماضٍ، مستقبل بالسين)
+const AR_P = ["أنا", "أنتَ", "هو/هي", "نحن", "أنتم", "هم"];
+const arFut = (p: string[]) => p.map((x) => `س${x}`);
+const arPres = (s: string): string[] => [`أ${s}`, `ت${s}`, `ي${s}`, `ن${s}`, `ت${s}ون`, `ي${s}ون`];
+const arPast = (s: string, he: string, they: string) => [`${s}تُ`, `${s}تَ`, he, `${s}نا`, `${s}تم`, they];
+const ar: CuratedVerbMap = {
+  families: { "1a": { label: "سالم", ending: "فَعَلَ", example: "شرب" }, "2a": { label: "مزيد", ending: "تَفَعَّلَ / فَعَّلَ", example: "تكلّم" }, "3a": { label: "أجوف", ending: "فال", example: "نام" }, irregular: { ending: "خاصة", example: "عند" } },
+  verbs: build(AR_P, [
+    ["CANTAR", "غنّى", "2a", arPres("غنّي"), ["غنّيتُ", "غنّيتَ", "غنّى", "غنّينا", "غنّيتم", "غنّوا"], arFut(arPres("غنّي"))],
+    ["PARLAR", "تكلّم", "2a", arPres("تكلّم"), arPast("تكلّم", "تكلّمَ", "تكلّموا"), arFut(arPres("تكلّم"))],
+    ["TÉMER", "خاف", "3a", arPres("خاف"), arPast("خف", "خاف", "خافوا"), arFut(arPres("خاف"))],
+    ["BEURE", "شرب", "1a", arPres("شرب"), arPast("شرب", "شربَ", "شربوا"), arFut(arPres("شرب"))],
+    ["DORMIR", "نام", "3a", arPres("نام"), arPast("نم", "نام", "ناموا"), arFut(arPres("نام"))],
+    ["SERVIR", "خدم", "1a", arPres("خدم"), arPast("خدم", "خدمَ", "خدموا"), arFut(arPres("خدم"))],
+    ["SER", "كان", "3a", arPres("كون"), ["كنتُ", "كنتَ", "كان", "كنّا", "كنتم", "كانوا"], arFut(arPres("كون"))],
+    ["ANAR", "ذهب", "1a", arPres("ذهب"), arPast("ذهب", "ذهبَ", "ذهبوا"), arFut(arPres("ذهب"))],
+    ["FER", "عمل", "1a", arPres("عمل"), arPast("عمل", "عملَ", "عملوا"), arFut(arPres("عمل"))],
+    ["TENIR", "عند", "irregular", ["عندي", "عندكَ", "عنده/عندها", "عندنا", "عندكم", "عندهم"], ["كان عندي", "كان عندكَ", "كان عنده", "كان عندنا", "كان عندكم", "كان عندهم"], ["سيكون عندي", "سيكون عندكَ", "سيكون عنده", "سيكون عندنا", "سيكون عندكم", "سيكون عندهم"]],
+  ]),
+};
+
+// Urdu & Hindi: forms include the pronoun because the past uses ergative pronouns (میں نے / मैंने).
+type HU = { p: string[]; erg: string[]; pres: (s: string) => string[]; intrPast: (m: string, pl: string) => string[] };
+const UR: HU = {
+  p: ["میں", "تم", "وہ", "ہم", "آپ", "وہ لوگ"],
+  erg: ["میں نے", "تم نے", "اس نے", "ہم نے", "آپ نے", "انہوں نے"],
+  pres: (s) => [`میں ${s}تا ہوں`, `تم ${s}تے ہو`, `وہ ${s}تا ہے`, `ہم ${s}تے ہیں`, `آپ ${s}تے ہیں`, `وہ لوگ ${s}تے ہیں`],
+  intrPast: (m, pl) => [`میں ${m}`, `تم ${pl}`, `وہ ${m}`, `ہم ${pl}`, `آپ ${pl}`, `وہ لوگ ${pl}`],
+};
+const HI: HU = {
+  p: ["मैं", "तुम", "वह", "हम", "आप", "वे"],
+  erg: ["मैंने", "तुमने", "उसने", "हमने", "आपने", "उन्होंने"],
+  pres: (s) => [`मैं ${s}ता हूँ`, `तुम ${s}ते हो`, `वह ${s}ता है`, `हम ${s}ते हैं`, `आप ${s}ते हैं`, `वे ${s}ते हैं`],
+  intrPast: (m, pl) => [`मैं ${m}`, `तुम ${pl}`, `वह ${m}`, `हम ${pl}`, `आप ${pl}`, `वे ${pl}`],
+};
+const ergPast = (l: HU, x: string) => l.erg.map((e) => `${e} ${x}`);
+/** future endings for: I, you(tum), he, we/you(aap)/they */
+const fut = (l: HU, a: string, b: string, c: string, d: string) => [a, b, c, d, d, d].map((f, i) => `${l.p[i]} ${f}`);
+const ur: CuratedVerbMap = {
+  families: { "1a": { label: "لازم", ending: "میں سویا", example: "سونا" }, "2a": { label: "متعدی", ending: "میں نے پیا", example: "پینا" }, irregular: { ending: "خاص", example: "ہونا، جانا" } },
+  verbs: build(null, [
+    ["CANTAR", "گانا", "2a", UR.pres("گا"), ergPast(UR, "گایا"), fut(UR, "گاؤں گا", "گاؤ گے", "گائے گا", "گائیں گے")],
+    ["PARLAR", "بولنا", "1a", UR.pres("بول"), UR.intrPast("بولا", "بولے"), fut(UR, "بولوں گا", "بولو گے", "بولے گا", "بولیں گے")],
+    ["TÉMER", "ڈرنا", "1a", UR.pres("ڈر"), UR.intrPast("ڈرا", "ڈرے"), fut(UR, "ڈروں گا", "ڈرو گے", "ڈرے گا", "ڈریں گے")],
+    ["BEURE", "پینا", "2a", UR.pres("پی"), ergPast(UR, "پیا"), fut(UR, "پیوں گا", "پیو گے", "پیے گا", "پئیں گے")],
+    ["DORMIR", "سونا", "1a", UR.pres("سو"), UR.intrPast("سویا", "سوئے"), fut(UR, "سوؤں گا", "سوؤ گے", "سوئے گا", "سوئیں گے")],
+    ["SERVIR", "خدمت کرنا", "2a", UR.pres("خدمت کر"), ergPast(UR, "خدمت کی"), fut(UR, "خدمت کروں گا", "خدمت کرو گے", "خدمت کرے گا", "خدمت کریں گے")],
+    ["SER", "ہونا", "irregular", ["میں ہوں", "تم ہو", "وہ ہے", "ہم ہیں", "آپ ہیں", "وہ لوگ ہیں"], UR.intrPast("تھا", "تھے"), fut(UR, "ہوں گا", "ہو گے", "ہو گا", "ہوں گے")],
+    ["ANAR", "جانا", "irregular", UR.pres("جا"), UR.intrPast("گیا", "گئے"), fut(UR, "جاؤں گا", "جاؤ گے", "جائے گا", "جائیں گے")],
+    ["FER", "کرنا", "2a", UR.pres("کر"), ergPast(UR, "کیا"), fut(UR, "کروں گا", "کرو گے", "کرے گا", "کریں گے")],
+    ["TENIR", "پاس ہونا", "irregular", ["میرے پاس ہے", "تمہارے پاس ہے", "اس کے پاس ہے", "ہمارے پاس ہے", "آپ کے پاس ہے", "ان کے پاس ہے"], ["میرے پاس تھا", "تمہارے پاس تھا", "اس کے پاس تھا", "ہمارے پاس تھا", "آپ کے پاس تھا", "ان کے پاس تھا"], ["میرے پاس ہو گا", "تمہارے پاس ہو گا", "اس کے پاس ہو گا", "ہمارے پاس ہو گا", "آپ کے پاس ہو گا", "ان کے پاس ہو گا"]],
+  ]),
+};
+const hi: CuratedVerbMap = {
+  families: { "1a": { label: "अकर्मक", ending: "मैं सोया", example: "सोना" }, "2a": { label: "सकर्मक", ending: "मैंने पिया", example: "पीना" }, irregular: { ending: "विशेष", example: "होना, जाना" } },
+  verbs: build(null, [
+    ["CANTAR", "गाना", "2a", HI.pres("गा"), ergPast(HI, "गाया"), fut(HI, "गाऊँगा", "गाओगे", "गाएगा", "गाएँगे")],
+    ["PARLAR", "बोलना", "1a", HI.pres("बोल"), HI.intrPast("बोला", "बोले"), fut(HI, "बोलूँगा", "बोलोगे", "बोलेगा", "बोलेंगे")],
+    ["TÉMER", "डरना", "1a", HI.pres("डर"), HI.intrPast("डरा", "डरे"), fut(HI, "डरूँगा", "डरोगे", "डरेगा", "डरेंगे")],
+    ["BEURE", "पीना", "2a", HI.pres("पी"), ergPast(HI, "पिया"), fut(HI, "पिऊँगा", "पियोगे", "पिएगा", "पिएँगे")],
+    ["DORMIR", "सोना", "1a", HI.pres("सो"), HI.intrPast("सोया", "सोए"), fut(HI, "सोऊँगा", "सोओगे", "सोएगा", "सोएँगे")],
+    ["SERVIR", "सेवा करना", "2a", HI.pres("सेवा कर"), ergPast(HI, "सेवा की"), fut(HI, "सेवा करूँगा", "सेवा करोगे", "सेवा करेगा", "सेवा करेंगे")],
+    ["SER", "होना", "irregular", ["मैं हूँ", "तुम हो", "वह है", "हम हैं", "आप हैं", "वे हैं"], HI.intrPast("था", "थे"), fut(HI, "हूँगा", "होगे", "होगा", "होंगे")],
+    ["ANAR", "जाना", "irregular", HI.pres("जा"), HI.intrPast("गया", "गए"), fut(HI, "जाऊँगा", "जाओगे", "जाएगा", "जाएँगे")],
+    ["FER", "करना", "2a", HI.pres("कर"), ergPast(HI, "किया"), fut(HI, "करूँगा", "करोगे", "करेगा", "करेंगे")],
+    ["TENIR", "पास होना", "irregular", ["मेरे पास है", "तुम्हारे पास है", "उसके पास है", "हमारे पास है", "आपके पास है", "उनके पास है"], ["मेरे पास था", "तुम्हारे पास था", "उसके पास था", "हमारे पास था", "आपके पास था", "उनके पास था"], ["मेरे पास होगा", "तुम्हारे पास होगा", "उसके पास होगा", "हमारे पास होगा", "आपके पास होगा", "उनके पास होगा"]],
+  ]),
+};
+
+// Chinese: verbs do not conjugate; time is marked with 了 (past) and 会 (future).
+const ZH_P = ["我", "你", "他/她", "我们", "你们", "他们"];
+const zhRow = (k: VerbKey, v: string): Raw => [k, v, "1a", all6(v), all6(`${v}了`), all6(`会${v}`)];
+const zh: CuratedVerbMap = {
+  families: { "1a": { label: "动词", ending: "不变形 · 了 / 会", example: "唱 → 唱了 → 会唱" } },
+  verbs: build(ZH_P, [zhRow("CANTAR", "唱歌"), zhRow("PARLAR", "说话"), zhRow("TÉMER", "害怕"), zhRow("BEURE", "喝"), zhRow("DORMIR", "睡觉"), zhRow("SERVIR", "服务"), ["SER", "是", "1a", all6("是"), all6("是"), all6("会是")], zhRow("ANAR", "去"), zhRow("FER", "做"), zhRow("TENIR", "有")]),
+};
+
 /** Hand-written conjugations; languages not listed fall back to AI translation. */
-export const CURATED_VERB_MAPS: Partial<Record<LangCode, CuratedVerbMap>> = { es, gl, pt, it, fr, en, va };
+export const CURATED_VERB_MAPS: Partial<Record<LangCode, CuratedVerbMap>> = { es, gl, pt, ptBR, it, fr, en, va, ro, uk, el, ar, ur, hi, zh };
