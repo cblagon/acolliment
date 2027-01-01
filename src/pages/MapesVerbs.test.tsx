@@ -47,3 +47,28 @@ it("uses real Spanish, French and Valencian forms", async () => {
   fireEvent.change(screen.getByLabelText("Llengua dels verbs:"), { target: { value: "va" } });
   expect(await screen.findByText("jo servisc")).toBeInTheDocument();
 });
+
+it.each([
+  ["ur", "میں گاتا ہوں", "میں نے گایا", "میں گاؤں گا"],
+  ["ptBR", "eu canto", "eu cantei", "eu cantarei"],
+  ["wo", "maa ngi woy", "woyoon naa", "dinaa woy"],
+])("shows %s in all tenses without requesting AI conjugations", async (code, present, past, future) => {
+  localStorage.setItem("apren-help-lang", "ca");
+  localStorage.setItem("apren-target-lang", code);
+  render(<MemoryRouter><MapesVerbs /></MemoryRouter>);
+  expect(await screen.findByText(present)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Passat/ }));
+  expect(await screen.findByText(past)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Futur/ }));
+  expect(await screen.findByText(future)).toBeInTheDocument();
+  expect(invokeQueued).not.toHaveBeenCalled();
+});
+
+it("resets the family filter when switching to a language with different families", async () => {
+  localStorage.setItem("apren-help-lang", "ca");
+  localStorage.setItem("apren-target-lang", "es");
+  render(<MemoryRouter><MapesVerbs /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: /3a conjugació/ }));
+  fireEvent.change(screen.getByLabelText("Llengua dels verbs:"), { target: { value: "wo" } });
+  expect(await screen.findByText("maa ngi woy")).toBeInTheDocument();
+});

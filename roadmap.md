@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Revisar els mapes de verbs nous: urdú, brasiler, hindi, àrab, xinès, grec, romanès, ucraïnès i wolof; 42 proves passades i comprovació a la pàgina.
+- [ ] Taules pròpies de paixtu, hassaniya, mandinga, soninké i sarankhulé: pendents de material lingüístic fiable; es manté la traducció automàtica existent.
+
 - [x] Ahorcado en todas las lenguas de la plataforma: vocabulario por nivel y teclado para cada escritura; verificar.
 
 - [x] Botons directes a Gramàtica i Presentacions orals a tots els nivells i a ESO (curs i àmbits); verificar.

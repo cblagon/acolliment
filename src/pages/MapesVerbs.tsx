@@ -220,7 +220,10 @@ const MapesVerbs = () => {
       <main className="container py-8 space-y-8 max-w-6xl" dir={rtl ? "rtl" : "ltr"}>
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
           <label htmlFor="verb-target-lang" className="font-semibold">{tr("Llengua dels verbs:")}</label>
-          <select id="verb-target-lang" value={verbLang} onChange={(e) => setVerbLang(e.target.value as LangCode)}
+          <select id="verb-target-lang" value={verbLang} onChange={(e) => {
+            setVerbLang(e.target.value as LangCode);
+            setFamilyFilter("all");
+          }}
             className="max-w-full rounded-lg border border-border bg-card px-3 py-1.5">
             {Object.entries(LANGUAGES).map(([code, { name }]) => <option key={code} value={code}>{name}</option>)}
           </select>
@@ -235,6 +238,8 @@ const MapesVerbs = () => {
               <Button variant="ghost" onClick={() => { translation.retry(); verbTranslation.retry(); }} className="underline font-semibold">{tr("Reintentar")}</Button></span>
           )}
         </div>
+        {curated?.note && <p className="rounded-xl border border-border bg-muted p-4 text-sm"
+          lang={verbLang} dir={["ar", "ur", "ps", "ha"].includes(verbLang) ? "rtl" : "ltr"}>{curated.note}</p>}
         {/* Tense selector — the center of the conceptual map */}
         <section className="text-center space-y-4">
           <h2 className="text-lg font-bold text-muted-foreground">{tr("Tria un temps verbal")}</h2>

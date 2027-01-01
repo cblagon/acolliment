@@ -7,6 +7,8 @@ export type VerbKey = "CANTAR" | "PARLAR" | "TÉMER" | "BEURE" | "DORMIR" | "SER
 
 export type CuratedVerb = { infinitive: string; family: VerbFamily } & Record<VerbTense, string[]>;
 export type CuratedVerbMap = {
+  /** Native-language guidance about the paradigm shown, not a universal tense equivalence. */
+  note?: string;
   families: Partial<Record<VerbFamily, { label?: string; ending: string; example: string }>>;
   verbs: Record<VerbKey, CuratedVerb>;
 };
@@ -244,14 +246,16 @@ const el: CuratedVerbMap = {
 };
 
 // Arabic (فصحى: مضارع، ماضٍ، مستقبل بالسين)
-const AR_P = ["أنا", "أنتَ", "هو/هي", "نحن", "أنتم", "هم"];
+const AR_P = ["أنا", "أنتَ", "هو", "نحن", "أنتم", "هم"];
+const arSing = ["أغنّي", "تغنّي", "يغنّي", "نغنّي", "تغنّون", "يغنّون"];
 const arFut = (p: string[]) => p.map((x) => `س${x}`);
 const arPres = (s: string): string[] => [`أ${s}`, `ت${s}`, `ي${s}`, `ن${s}`, `ت${s}ون`, `ي${s}ون`];
 const arPast = (s: string, he: string, they: string) => [`${s}تُ`, `${s}تَ`, he, `${s}نا`, `${s}تم`, they];
 const ar: CuratedVerbMap = {
+  note: "هذه أمثلة بالفصحى. صيغ المخاطب والغائب هنا للمذكّر. يُحذف فعل الكون عادةً في الجملة الاسمية في الحاضر؛ يكون يدلّ على الكون أو الحالة بحسب السياق.",
   families: { "1a": { label: "سالم", ending: "فَعَلَ", example: "شرب" }, "2a": { label: "مزيد", ending: "تَفَعَّلَ / فَعَّلَ", example: "تكلّم" }, "3a": { label: "أجوف", ending: "فال", example: "نام" }, irregular: { ending: "خاصة", example: "عند" } },
   verbs: build(AR_P, [
-    ["CANTAR", "غنّى", "2a", arPres("غنّي"), ["غنّيتُ", "غنّيتَ", "غنّى", "غنّينا", "غنّيتم", "غنّوا"], arFut(arPres("غنّي"))],
+    ["CANTAR", "غنّى", "2a", arSing, ["غنّيتُ", "غنّيتَ", "غنّى", "غنّينا", "غنّيتم", "غنّوا"], arFut(arSing)],
     ["PARLAR", "تكلّم", "2a", arPres("تكلّم"), arPast("تكلّم", "تكلّمَ", "تكلّموا"), arFut(arPres("تكلّم"))],
     ["TÉMER", "خاف", "3a", arPres("خاف"), arPast("خف", "خاف", "خافوا"), arFut(arPres("خاف"))],
     ["BEURE", "شرب", "1a", arPres("شرب"), arPast("شرب", "شربَ", "شربوا"), arFut(arPres("شرب"))],
@@ -282,6 +286,7 @@ const ergPast = (l: HU, x: string) => l.erg.map((e) => `${e} ${x}`);
 /** future endings for: I, you(tum), he, we/you(aap)/they */
 const fut = (l: HU, a: string, b: string, c: string, d: string) => [a, b, c, d, d, d].map((f, i) => `${l.p[i]} ${f}`);
 const ur: CuratedVerbMap = {
+  note: "یہ مثالیں مذکر صیغوں میں ہیں۔ ماضی میں متعدی فعل مفعول کے مطابق بدل سکتا ہے؛ یہاں گایا، پیا اور کیا کے لیے مذکر واحد مفعول، اور خدمت کی کے لیے مؤنث مفعول فرض کیا گیا ہے۔",
   families: { "1a": { label: "لازم", ending: "میں سویا", example: "سونا" }, "2a": { label: "متعدی", ending: "میں نے پیا", example: "پینا" }, irregular: { ending: "خاص", example: "ہونا، جانا" } },
   verbs: build(null, [
     ["CANTAR", "گانا", "2a", UR.pres("گا"), ergPast(UR, "گایا"), fut(UR, "گاؤں گا", "گاؤ گے", "گائے گا", "گائیں گے")],
@@ -297,6 +302,7 @@ const ur: CuratedVerbMap = {
   ]),
 };
 const hi: CuratedVerbMap = {
+  note: "ये उदाहरण पुल्लिंग रूपों में हैं। भूतकाल में सकर्मक क्रिया कर्म के अनुसार बदल सकती है; यहाँ गाया, पिया और किया के लिए पुल्लिंग एकवचन कर्म और सेवा की के लिए स्त्रीलिंग कर्म माना गया है।",
   families: { "1a": { label: "अकर्मक", ending: "मैं सोया", example: "सोना" }, "2a": { label: "सकर्मक", ending: "मैंने पिया", example: "पीना" }, irregular: { ending: "विशेष", example: "होना, जाना" } },
   verbs: build(null, [
     ["CANTAR", "गाना", "2a", HI.pres("गा"), ergPast(HI, "गाया"), fut(HI, "गाऊँगा", "गाओगे", "गाएगा", "गाएँगे")],
@@ -312,13 +318,29 @@ const hi: CuratedVerbMap = {
   ]),
 };
 
-// Chinese: verbs do not conjugate; time is marked with 了 (past) and 会 (future).
+// Chinese: explicit time adverbs avoid falsely teaching 了 as a past-tense suffix.
 const ZH_P = ["我", "你", "他/她", "我们", "你们", "他们"];
-const zhRow = (k: VerbKey, v: string): Raw => [k, v, "1a", all6(v), all6(`${v}了`), all6(`会${v}`)];
+const zhRow = (k: VerbKey, v: string): Raw => [k, v, "1a", all6(`现在${v}`), all6(`以前${v}`), all6(`以后会${v}`)];
 const zh: CuratedVerbMap = {
-  families: { "1a": { label: "动词", ending: "不变形 · 了 / 会", example: "唱 → 唱了 → 会唱" } },
-  verbs: build(ZH_P, [zhRow("CANTAR", "唱歌"), zhRow("PARLAR", "说话"), zhRow("TÉMER", "害怕"), zhRow("BEURE", "喝"), zhRow("DORMIR", "睡觉"), zhRow("SERVIR", "服务"), ["SER", "是", "1a", all6("是"), all6("是"), all6("会是")], zhRow("ANAR", "去"), zhRow("FER", "做"), zhRow("TENIR", "有")]),
+  note: "汉语动词不随人称或时态变形。这里用现在、以前、以后表示时间；了不是通用的过去时标记。是、有、喝等动词通常需要上下文或宾语，这里只展示句型。",
+  families: { "1a": { label: "动词", ending: "不变形", example: "现在唱歌 · 以前唱歌 · 以后会唱歌" } },
+  verbs: build(ZH_P, [zhRow("CANTAR", "唱歌"), zhRow("PARLAR", "说话"), zhRow("TÉMER", "害怕"), zhRow("BEURE", "喝"), zhRow("DORMIR", "睡觉"), zhRow("SERVIR", "服务"), zhRow("SER", "是"), zhRow("ANAR", "去"), zhRow("FER", "做"), zhRow("TENIR", "有")]),
+};
+
+// Wolof: invariant stems with presentative, past-time and future markers.
+// Marker reference: https://www.fsi-language-courses.org/wolof/verbs/
+const WO_PRESENT = ["maa ngi", "yaa ngi", "mu ngi", "nu ngi", "yéena ngi", "ñu ngi"];
+const WO_PAST = ["naa", "nga", "na", "nañu", "ngeen", "nañu"];
+const WO_FUTURE = ["dinaa", "dinga", "dina", "dinañu", "dingeen", "dinañu"];
+const woRow = (key: VerbKey, word: string, stative = false): Raw => [key, word, stative ? "2a" : "1a",
+  stative ? WO_PAST.map((p) => `${word} ${p}`) : WO_PRESENT.map((p) => `${p} ${word}`),
+  // -oon makes past time explicit, including stative verbs whose perfect has present meaning.
+  WO_PAST.map((p) => `${word}oon ${p}`), WO_FUTURE.map((p) => `${p} ${word}`)];
+const wo: CuratedVerbMap = {
+  note: "Mbind mi jëfandikoo na ngi ci jëf yi, na ci màndarga yi, -oon ci jamono ji weesu, ak dina ci ëllëg.",
+  families: { "1a": { label: "Jëf", ending: "ngi", example: "maa ngi dem" }, "2a": { label: "Màndarga", ending: "na", example: "am naa" } },
+  verbs: build(null, [woRow("CANTAR", "woy"), woRow("PARLAR", "wax"), woRow("TÉMER", "ragal", true), woRow("BEURE", "naan"), woRow("DORMIR", "nelaw"), woRow("SERVIR", "jàppale"), woRow("SER", "nekk", true), woRow("ANAR", "dem"), woRow("FER", "def"), woRow("TENIR", "am", true)]),
 };
 
 /** Hand-written conjugations; languages not listed fall back to AI translation. */
-export const CURATED_VERB_MAPS: Partial<Record<LangCode, CuratedVerbMap>> = { es, gl, pt, ptBR, it, fr, en, va, ro, uk, el, ar, ur, hi, zh };
+export const CURATED_VERB_MAPS: Partial<Record<LangCode, CuratedVerbMap>> = { es, gl, pt, ptBR, it, fr, en, va, ro, uk, el, ar, ur, hi, zh, wo };
