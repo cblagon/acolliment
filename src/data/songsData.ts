@@ -1,5 +1,5 @@
 import { type LangCode } from "@/hooks/useLanguage";
-import { tBlocName } from "@/i18n/blocNames";
+import { LANGUAGES } from "@/hooks/useLanguage";
 
 export interface Song {
   title: string;
@@ -12,7 +12,7 @@ export interface Song {
 }
 
 // Maps bloc IDs to curated YouTube songs in Catalan
-// All YouTube IDs verified from official sources (Dàmaris Gelabert official site, videomusicalis.com, ClapClap)
+// Availability and titles checked with YouTube oEmbed on 2027-01-02; playback can still vary by region.
 export const blocSongs: Record<string, Song[]> = {
   salutacions: [
     { title: "Bon Dia!", youtubeId: "BF7w-xJUlwM", artist: "Dàmaris Gelabert", description: "Videoclip oficial per aprendre a dir bon dia en català." },
@@ -92,13 +92,13 @@ export const blocSongs: Record<string, Song[]> = {
 const songsByLang: Partial<Record<LangCode, Record<string, Song[]>>> = {
   es: {
     salutacions: [
-      { title: "Hola, ¿cómo estás?", artist: "Canciones infantiles", youtubeId: "tbnLJDrOouM", description: "Canción de saludos en español." },
+      { title: "Hola ¿Qué tal?", artist: "Super Simple Español", youtubeId: "ieeVRAsaal0", description: "Canción de saludos en español." },
     ],
     colors: [
-      { title: "La canción de los colores", artist: "Canciones infantiles", youtubeId: "0OSC1jLJC6E", description: "Aprende los colores cantando." },
+      { title: "¿Cuál es tu color favorito?", artist: "Super Simple Español", youtubeId: "PHPbg9x8Gvs", description: "Aprende los colores cantando." },
     ],
     numeros: [
-      { title: "Los números del 1 al 10", artist: "Canciones infantiles", youtubeId: "ORHDcCA3RXk", description: "Cuenta del 1 al 10 en español." },
+      { title: "Cuenta y muévete (1–20)", artist: "Super Simple Español", youtubeId: "BdblGwDylYk", description: "Cuenta del 1 al 20 en español." },
     ],
   },
   en: {
@@ -109,15 +109,15 @@ const songsByLang: Partial<Record<LangCode, Record<string, Song[]>>> = {
       { title: "I See Something Blue", artist: "Super Simple Songs", youtubeId: "jYAWf8Y91hA", description: "Learn the colours in English." },
     ],
     numeros: [
-      { title: "Numbers Song 1-10", artist: "Super Simple Songs", youtubeId: "D0Ajq682yrA", description: "Count from 1 to 10 in English." },
+      { title: "Numbers Song 1–20", artist: "The Singing Walrus", youtubeId: "D0Ajq682yrA", description: "Count from 1 to 20 in English." },
     ],
   },
   fr: {
     salutacions: [
-      { title: "Bonjour ! Comment ça va ?", artist: "Comptines", youtubeId: "OiHtdeuQ1sc", description: "Chanson de salutations en français." },
+      { title: "Bonjour, Bonjour !", artist: "Alain Le Lait", youtubeId: "atNkI6QFZ50", description: "Chanson de salutations en français." },
     ],
     colors: [
-      { title: "La chanson des couleurs", artist: "Comptines", youtubeId: "0jbmzKcpxa4", description: "Apprends les couleurs en chantant." },
+      { title: "Couleurs – Arc-en-ciel", artist: "Alain Le Lait", youtubeId: "-4kNeFGBAcw", description: "Apprends les couleurs en chantant." },
     ],
   },
   gl: {
@@ -161,50 +161,99 @@ const songsByLang: Partial<Record<LangCode, Record<string, Song[]>>> = {
   },
 };
 
-/** Word for "children's songs" used to build a YouTube search per language. */
-const SEARCH_TERM: Partial<Record<LangCode, string>> = {
-  ca: "cançons infantils",
-  es: "canciones infantiles",
-  gl: "cancións infantís",
-  en: "kids songs",
-  fr: "comptines pour enfants",
-  it: "canzoni per bambini",
-  pt: "canções infantis",
-  ptBR: "músicas infantis",
-  ro: "cântece pentru copii",
-  el: "παιδικά τραγούδια",
-  uk: "дитячі пісні",
-  ar: "أغاني أطفال",
-  ur: "بچوں کے گیت",
-  hi: "बच्चों के गाने",
-  zh: "儿歌",
-  wo: "woy ndaw yi",
-  mnk: "dindiŋ denkiloolu",
-  ha: "أغاني أطفال",
-  snk: "lemunu suuxu",
-  srk: "lemunu suuxu",
+/** Explicit language qualifiers prevent a missing language from becoming an English-song search. */
+export const SONG_SEARCH_TERMS: Record<LangCode, string> = {
+  ca: "cançons per aprendre vocabulari en català",
+  va: "cançons per aprendre vocabulari en valencià Dani Miquel",
+  es: "canciones para aprender español",
+  gl: "cancións para aprender galego",
+  en: "English vocabulary learning songs",
+  fr: "chansons pour apprendre le français",
+  it: "canzoni per imparare italiano",
+  pt: "canções para aprender português de Portugal",
+  ptBR: "músicas para aprender português brasileiro",
+  ro: "cântece pentru învățarea limbii române",
+  el: "ελληνικά παιδικά τραγούδια",
+  uk: "українські дитячі пісні",
+  ar: "أغاني تعليمية للأطفال باللغة العربية",
+  ur: "اردو بچوں کے گیت Urdu nursery rhymes",
+  ps: "پښتو د ماشومانو سندرې Pashto children songs",
+  hi: "हिन्दी बाल गीत",
+  zh: "中文 儿歌 学习",
+  wo: "comptines en wolof woy",
+  mnk: "songs in Mandinka language children",
+  ha: "أغاني للأطفال باللهجة الحسانية hassaniya",
+  snk: "chansons en soninké enfants",
+  srk: "chansons en sarakolé soninké enfants",
 };
 
-/**
- * Songs for a bloc in the language the student is learning.
- * Catalan uses the curated list; other languages use curated songs when
- * available and otherwise a YouTube search link in that language.
- */
-export function getSongsForBloc(blocId: string, lang: LangCode = "ca", blocName?: string): Song[] {
-  if (lang === "ca" || lang === "va") return blocSongs[blocId] || [];
+// Native topic keywords for the main vocabulary blocks; unknown topics use a language-only search,
+// never an internal bloc ID or a translated name that silently falls back to a different language.
+const TOPIC_IDS = ["salutacions", "animals", "aula", "colors", "numeros", "familia", "cos-huma", "dies-setmana"];
+const TOPICS: Partial<Record<LangCode, string[]>> = {
+  ca: ["salutacions", "animals", "abecedari escola", "colors", "números", "família", "parts del cos", "dies de la setmana"],
+  va: ["salutacions", "animals", "abecedari escola", "colors", "números", "família", "parts del cos", "dies de la setmana"],
+  es: ["saludos", "animales", "abecedario escuela", "colores", "números", "familia", "partes del cuerpo", "días de la semana"],
+  gl: ["saúdos", "animais", "abecedario escola", "cores", "números", "familia", "partes do corpo", "días da semana"],
+  en: ["greetings", "animals", "alphabet school", "colours", "numbers", "family", "body parts", "days of the week"],
+  fr: ["salutations", "animaux", "alphabet école", "couleurs", "nombres", "famille", "parties du corps", "jours de la semaine"],
+  it: ["saluti", "animali", "alfabeto scuola", "colori", "numeri", "famiglia", "parti del corpo", "giorni della settimana"],
+  pt: ["saudações", "animais", "alfabeto escola", "cores", "números", "família", "partes do corpo", "dias da semana"],
+  ptBR: ["saudações", "animais", "alfabeto escola", "cores", "números", "família", "partes do corpo", "dias da semana"],
+  ro: ["salutări", "animale", "alfabet școală", "culori", "numere", "familie", "părțile corpului", "zilele săptămânii"],
+  el: ["χαιρετισμοί", "ζώα", "αλφάβητο σχολείο", "χρώματα", "αριθμοί", "οικογένεια", "μέρη του σώματος", "ημέρες της εβδομάδας"],
+  uk: ["привітання", "тварини", "алфавіт школа", "кольори", "числа", "сім'я", "частини тіла", "дні тижня"],
+  ar: ["التحيات", "الحيوانات", "الحروف المدرسة", "الألوان", "الأرقام", "العائلة", "أجزاء الجسم", "أيام الأسبوع"],
+  ur: ["سلام", "جانور", "حروف تہجی", "رنگ", "گنتی", "خاندان", "جسم کے حصے", "ہفتے کے دن"],
+  ps: ["سلام", "حیوانات", "الفبا", "رنګونه", "شمېرې", "کورنۍ", "د بدن غړي", "د اونۍ ورځې"],
+  hi: ["अभिवादन", "जानवर", "वर्णमाला", "रंग", "गिनती", "परिवार", "शरीर के अंग", "सप्ताह के दिन"],
+  zh: ["问候", "动物", "字母 学校", "颜色", "数字", "家庭", "身体部位", "星期"],
+};
 
-  const curated = songsByLang[lang]?.[blocId];
-  if (curated?.length) return curated;
+/** Every direct entry below was located in a source page and checked with YouTube oEmbed. */
+const additionalSongs: Partial<Record<LangCode, Record<string, Song[]>>> = {
+  fr: { "cos-huma": [{ title: "Des os, il en faut", artist: "Alain Le Lait", youtubeId: "bChrAwLzoSo", description: "Les parties du corps en français." }] },
+  va: {
+    natura: [{ title: "La cançó de l'Estellés", artist: "Dani Miquel", youtubeId: "V0O9fDKrFtE", description: "Homenatge al poeta valencià: escolta i identifica paraules sobre la vida quotidiana i la natura." }],
+    emocions: [{ title: "Volem la pau", artist: "Dani Miquel", youtubeId: "-z3xeurCx8A", description: "Cançó en valencià sobre la pau i la convivència." }],
+  },
+  gl: {
+    salutacions: [{ title: "Ola, ola, la!", artist: "Sonárbore · Editorial Galaxia", youtubeId: "1O8iQUM_-p8", description: "Canción para saudar en galego." }],
+    emocions: [{ title: "O Samaín", artist: "Uxía Lambona e a Banda Molona", youtubeId: "hy-F-bWc7F4", description: "Canción en galego sobre o Samaín e os seus personaxes." }],
+    natura: [{ title: "Rianskeira", artist: "Uxía Lambona e a Banda Molona", youtubeId: "DfACD6aLla4", description: "Canción tradicional en galego: escoita as palabras sobre as ondas e a ribeira." }],
+  },
+  pt: { gimnas: [{ title: "O Panda Manda", artist: "Panda e Os Caricas", youtubeId: "wCm0CsgOy0I", description: "Movimentos e ações em português de Portugal." }] },
+  ptBR: { animals: [{ title: "10 canções favoritas do Paulo Tatit", artist: "Palavra Cantada", youtubeId: "XFrAtDc5Wyw", description: "Seleção em português brasileiro, com Rato e Fábula dos 4 Bichos." }] },
+  it: { animals: [{ title: "Cinque scimmiette – Balla con Greta", artist: "Coccole Sonore", youtubeId: "BwZmaehsGTs", description: "Raccolta di canzoni in italiano: animali e movimenti." }] },
+  zh: { colors: [{ title: "颜色歌", artist: "Little Fox Chinese", youtubeId: "UulTlStNp5k", description: "中文颜色歌。" }] },
+  el: { salutacions: [{ title: "Πρωινό ξύπνημα", artist: "Θεία Λένα", youtubeId: "gK86-qKQFTc", description: "Τραγούδι για το πρωινό ξύπνημα." }] },
+  ro: { salutacions: [{ title: "Bună dimineața, s-a trezit dulceața", artist: "Lumea lui Obi", youtubeId: "9EboTizFGVY", description: "Cântec de bună dimineața în română." }] },
+  uk: { colors: [{ title: "Кольори веселки", artist: "З любов’ю до дітей", youtubeId: "X6PvHZz8_pY", description: "Пісня про кольори українською мовою." }] },
+  wo: { casa: [{ title: "Ayo Néné", artist: "Berceuse en wolof", youtubeId: "h7TsOr_ErC0", description: "Berceuse chantée en wolof; écoute de la langue." }] },
+  ar: { numeros: [{ title: "أنشودة الأرقام والأعداد العربية", artist: "Osratouna TV", youtubeId: "jZEfFe9qrxE", description: "أغنية لتعلّم الأرقام من واحد إلى عشرة." }] },
+  hi: { familia: [{ title: "नानी तेरी मोरनी", artist: "Jingle Toons", youtubeId: "P7ot7U9CAQk", description: "नानी और मोर के बारे में हिन्दी बाल गीत।" }] },
+};
 
-  const term = SEARCH_TERM[lang] ?? SEARCH_TERM.en!;
-  const topic = blocName ? tBlocName(blocName, lang) : blocId;
-  const query = `${topic} ${term}`;
-  return [
-    {
-      title: query,
-      artist: "YouTube",
-      searchQuery: query,
-      description: `${topic} — ${term}`,
-    },
-  ];
+export function getSongSearchQuery(blocId: string, lang: LangCode): string {
+  const topic = TOPICS[lang]?.[TOPIC_IDS.indexOf(blocId)];
+  return [topic, SONG_SEARCH_TERMS[lang]].filter(Boolean).join(" ");
+}
+
+export function getSongUrl(song: Song): string {
+  return song.youtubeId
+    ? `https://www.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}`
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(song.searchQuery ?? song.title)}`;
+}
+
+export function getSongAlternativeUrl(song: Song, lang: LangCode): string {
+  const query = song.searchQuery ?? `${song.title} ${song.artist} ${SONG_SEARCH_TERMS[lang]}`;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+/** Actual tracks stay separate from discovery searches; there is no cross-language fallback. */
+export function getSongsForBloc(blocId: string, lang: LangCode = "ca", _blocName?: string): Song[] {
+  const curated = additionalSongs[lang]?.[blocId] ?? (lang === "ca" ? blocSongs[blocId] : songsByLang[lang]?.[blocId]) ?? [];
+  if (curated.length) return curated;
+  const query = getSongSearchQuery(blocId, lang);
+  return [{ title: LANGUAGES[lang].nativeName, artist: "YouTube", searchQuery: query, description: query }];
 }

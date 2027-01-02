@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Revisar els vídeos de les cançons, substituir els cinc enllaços inexistents i oferir vídeos o cerques explícites per a les 22 llengües; comprovar-ho a la pàgina.
+
 - [x] Revisar els mapes de verbs nous: urdú, brasiler, hindi, àrab, xinès, grec, romanès, ucraïnès i wolof; 42 proves passades i comprovació a la pàgina.
 - [ ] Taules pròpies de paixtu, hassaniya, mandinga, soninké i sarankhulé: pendents de material lingüístic fiable; es manté la traducció automàtica existent.
 
